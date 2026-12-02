@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kacha Haus · Menu</title>
+<!-- Shop menu board, every item on one page. Layout follows the reference board the owner picked on 2026-12-02
+     (refs/menu-board/ref-2026-12-02-auntie-jenny.jpg in the main repo): white board, group photo top left, two rows of rounded
+     picture cards (vivid ingredient background + cut-out cup + corner tag, price in orange under each card), then text price
+     lists in three columns with an orange price column, and a footnote line.
+     Design canvas 1920x1080 (landscape); a portrait screen gets a 1080x1920 arrangement of the same blocks.
+     Built for a weak player: rounded corners are baked into the JPGs (white corners on the white board), the cup is one small
+     PNG shared by every card, and only transform/opacity animate. No CSS clipping, no filters.
+     Motion: blocks rise in once, then one drink at a time: its card lifts a little, its cup grows a little, its rows in the lists light up.
+     Names / prices: TEAS, GRAPE, BLENDED, CLEAR, MILK, SWEET below (from docs/kacha-haus-project-summary.md, 2026-11-27).
+     Pictures: img/b/hero.jpg (generated set + the real cup cut-out x3), img/b/bg-01..08.jpg (generated backgrounds), img/cup-s.png.
+     Prompts: docs/higgsfield-menu-photos.md v27 in the main repo. Blended drinks have no cup photo yet, so their card has no cup.
+     Earlier versions: list.html, grid.html, lineup.html, cycle.html.
+     URL options: ?hold=4 (seconds per drink) · ?still=1 (no loop) · ?at=6 (jump the animation to that second, for screenshots) -->
+<style>
+@font-face { font-family: "Anuphan"; font-weight: 100 700; src: url(fonts/anuphan-thai.woff2) format("woff2"); font-display: block;
+  unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Anuphan"; font-weight: 100 700; src: url(fonts/anuphan-latin.woff2) format("woff2"); font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: hidden; cursor: none; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #fff;
+  color: #1B1B2B; font-family: "Anuphan", "Noto Sans Thai", "Thonburi", sans-serif; visibility: hidden; }
+#hero, #title, #wordmark, .card, .sec, #foot { position: absolute; will-change: transform, opacity; backface-visibility: hidden; }
+#hero img { display: block; width: 100%; height: 100%; }
+#title { white-space: nowrap; }
+#title b { font-size: 31px; font-weight: 700; line-height: 44px; }
+#title span { font-size: 16px; font-weight: 500; margin-left: 16px; color: rgba(27,27,43,.55); }
+
+/* picture cards */
+.card { width: 317px; height: 190px; }
+.card .lift { position: absolute; left: 0; top: 0; width: 317px; height: 150px; will-change: transform; backface-visibility: hidden; }
+.card .bg { position: absolute; left: 0; top: 0; width: 317px; height: 150px; }
+.card .cup { position: absolute; left: 184px; top: 8px; width: 83px; height: 141px; transform-origin: 50% 100%; will-change: transform; backface-visibility: hidden; }
+.card .nm { position: absolute; left: 16px; top: 16px; font-size: 26px; font-weight: 700; line-height: 32px; white-space: nowrap; }
+.card .en { position: absolute; left: 17px; top: 82px; font-size: 11.5px; font-weight: 700; letter-spacing: 1.6px; line-height: 16px; white-space: nowrap; opacity: .92; }
+.card .one .en { top: 51px; }
+.card .w { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 0 10px rgba(0,0,0,.25); }
+.card .k { color: #2A2118; text-shadow: 0 0 8px rgba(255,255,255,.7); }
+.card .tag { position: absolute; right: -7px; top: -9px; height: 24px; padding: 0 9px; border-radius: 12px 12px 12px 3px; background: #FF6A1A; color: #fff;
+  font-size: 13px; font-weight: 700; line-height: 24px; white-space: nowrap; }
+.card .pr { position: absolute; left: 4px; top: 154px; font-size: 15px; font-weight: 500; line-height: 30px; white-space: nowrap; color: rgba(27,27,43,.7); }
+.card .pr b { font-size: 21px; font-weight: 700; font-style: italic; color: #F2590D; margin: 0 12px 0 4px; }
+.card .pr b small { font-size: 13px; font-weight: 600; margin-right: 1px; }
+
+/* price lists */
+.sec .hd { position: relative; height: 50px; white-space: nowrap; }
+.sec .hd b { font-size: 28px; font-weight: 700; line-height: 46px; }
+.sec .hd span { font-size: 14.5px; font-weight: 500; margin-left: 12px; color: rgba(27,27,43,.55); }
+.sec .hd i { position: absolute; right: 0; top: 16px; width: 96px; text-align: center; font-style: normal; font-size: 12.5px; font-weight: 700; letter-spacing: 1.5px; line-height: 22px; color: #F2590D; }
+.sec .ln { height: 2px; background: #1B1B2B; }
+.sec .band { position: absolute; right: 0; top: 52px; bottom: 0; width: 96px; background: #FFF0E4; }
+.row { position: relative; height: 56px; border-bottom: 1px solid rgba(27,27,43,.1); box-sizing: border-box; white-space: nowrap; will-change: transform, opacity; backface-visibility: hidden; }
+.row .hl { position: absolute; left: -12px; right: -8px; top: 3px; bottom: 3px; border-radius: 10px; background: rgba(242,89,13,.13); opacity: 0; will-change: opacity; }
+.row span { position: absolute; top: 0; line-height: 55px; }
+.row .dot { left: 2px; top: 24px; width: 8px; height: 8px; border-radius: 4px; background: #FF8A3D; }
+.row .t { left: 24px; font-size: 25px; font-weight: 600; }
+.row .d { left: 206px; font-size: 14.5px; color: rgba(27,27,43,.55); }
+.row .p { right: 0; width: 96px; text-align: center; font-size: 28px; font-weight: 700; font-style: italic; color: #F2590D; }
+.row .p small { font-size: 15px; font-weight: 600; margin-right: 1px; position: relative; top: -7px; }
+#blend .row .d { left: 250px; }
+#sweet { }
+#foot { height: 44px; border-top: 1px solid rgba(27,27,43,.14); font-size: 15.5px; font-weight: 500; line-height: 44px; white-space: nowrap; color: rgba(27,27,43,.62); }
+#foot i { display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: #FF8A3D; margin: 0 9px 1px 0; }
+#foot span { margin-right: 44px; }
+
+/* portrait */
+.pt .row .d { left: 196px; }
+.pt #blend .row .d { display: none; }
+.pt #sweet { display: none; }
+.pt #title span { display: none; }
+.pt #foot { font-size: 14px; }
+.pt #foot span { margin-right: 22px; }
+</style></head>
+<body>
+<div id="stage">
+  <div id="hero"><img src="img/b/hero.jpg" alt=""></div>
+  <div id="title"><b>ชาจีน 7 ชนิด</b><span>เลือกเป็นชาใสหรือชานม · แก้ว 16 oz</span></div>
+  <img id="wordmark" src="img/wordmark-navy.svg" alt="Kacha Haus">
+</div>
+<script src="../poster/gsap.min.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var HOLD = Math.max(2.5, +q.get('hold') || 4), STILL = q.has('still');
+  var CLEAR = 60, MILK = 70;
+  var TEAS = [   // tag = kind of tea (corner tag) · ink: w = white text on the card, k = dark text
+    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อูหลงหิน คั่ว', tag: 'อูหลง', ink: 'w' },
+    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อูหลงใบแตก', tag: 'อูหลง', ink: 'w' },
+    { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', tag: 'ชาเขียว', ink: 'w' },
+    { th: 'อูหลงข้าวหอม', en: 'RICE OOLONG', d: 'อูหลงใบม้วน กลิ่นข้าวหอม', tag: 'อูหลง', ink: 'k', fs: 24 },
+    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อูหลงหิน ใบม้วน', tag: 'อูหลง', ink: 'w' },
+    { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย', tag: 'ชาเขียว', ink: 'k' },
+    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อูหลงหอมหมื่นลี้', tag: 'อูหลง', ink: 'w' }
+  ];
+  var GRAPE = { th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', tag: 'ปั่น 22 oz', ink: 'w' };   // eighth card, no cup photo yet
+  var BLENDED = [
+    { th: 'ชาองุ่นปั่น', d: 'ชาเขียวมะลิ องุ่นแดง บุกใส', p: 99 },
+    { th: 'ชาองุ่นปั่นครีมชีส', d: 'ท็อปครีมชีสโฟม', p: 119 }
+  ];
+  var SWEET = ['หวานชลบุรี', 'หวานกรุงเทพ'];
+
+  var stage = document.getElementById('stage'), hero = document.getElementById('hero'), title = document.getElementById('title'), wordmark = document.getElementById('wordmark');
+  function pad (n) { return (n < 10 ? '0' : '') + n; }
+  function esc (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function px (el, o) { for (var k in o) el.style[k] = o[k] + 'px'; }
+  function el (cls, html, id) { var d = document.createElement('div'); d.className = cls; if (id) d.id = id; d.innerHTML = html || ''; stage.appendChild(d); return d; }
+  function price (n) { return '<small>฿</small>' + n; }
+
+  // picture cards: seven teas + the grape frappe
+  var pics = [hero.querySelector('img')];
+  function card (i, t, cup, prices) {
+    var d = el('card', '<div class="lift"><img class="bg" src="img/b/bg-' + pad(i + 1) + '.jpg" alt="">' + (cup ? '<img class="cup" src="img/cup-s.png" alt="">' : '') +
+      '<div class="' + t.ink + '"><div class="nm"' + (t.fs ? ' style="font-size:' + t.fs + 'px"' : '') + '>' + esc(t.th) + '</div><div class="en" style="top:51px">' + esc(t.en) + '</div></div>' +
+      '<div class="tag">' + esc(t.tag) + '</div></div><div class="pr">' + prices + '</div>');
+    [].push.apply(pics, [].slice.call(d.querySelectorAll('img')));
+    return { el: d, lift: d.querySelector('.lift'), cup: d.querySelector('.cup') };
+  }
+  var cards = TEAS.map(function (t, i) { return card(i, t, true, 'ชาใส<b>' + price(CLEAR) + '</b>ชานม<b>' + price(MILK) + '</b>'); });
+  cards.push(card(7, GRAPE, false, 'ปั่น<b>' + price(BLENDED[0].p) + '</b>ครีมชีส<b>' + price(BLENDED[1].p) + '</b>'));
+
+  // price lists
+  function list (id, th, note, oz, rows) {
+    return el('sec', '<div class="hd"><b>' + th + '</b><span>' + note + '</span>' + (oz ? '<i>' + oz + '</i>' : '') + '</div><div class="ln"></div>' + (oz ? '<div class="band"></div>' : '') + rows, id);
+  }
+  function row (name, desc, p) {
+    return '<div class="row"><div class="hl"></div><span class="dot"></span><span class="t">' + esc(name) + '</span><span class="d">' + esc(desc) + '</span>' + (p ? '<span class="p">' + price(p) + '</span>' : '') + '</div>';
+  }
+  var clear = list('clear', 'ชาใส', 'ชาจีน ไม่ใส่นม', '16 OZ', TEAS.map(function (t) { return row(t.th, t.d, CLEAR); }).join(''));
+  var milk = list('milk', 'ชานม', 'ชาจีนใส่นม', '16 OZ', TEAS.map(function (t) { return row(t.th, t.d, MILK); }).join(''));
+  var blend = list('blend', 'ชาปั่น', 'ปั่นกับน้ำแข็ง', '22 OZ', BLENDED.map(function (b) { return row(b.th, b.d, b.p); }).join(''));
+  var sweet = list('sweet', 'ระดับความหวาน', 'ชาใส / ชานม เลือกได้', '', SWEET.map(function (s) { return row(s, '', 0); }).join(''));
+  var foot = el('', '<span><i></i>ชาใส / ชานม · แก้วกระดาษ 16 oz</span><span><i></i>ชาปั่น · แก้ว 22 oz</span><span><i></i>ชาใส / ชานม เลือกระดับความหวานได้: ' + SWEET.join(' / ') + '</span>', 'foot');
+  function rowsOf (s) { return [].slice.call(s.querySelectorAll('.row')); }
+  var rClear = rowsOf(clear), rMilk = rowsOf(milk), rBlend = rowsOf(blend), rSweet = rowsOf(sweet);
+  function hl (r) { return r.querySelector('.hl'); }
+  // spotlight order: seven teas, then the grape frappe (its card + both blended rows)
+  var items = TEAS.map(function (t, i) { return { card: cards[i], hl: [hl(rClear[i]), hl(rMilk[i])] }; });
+  items.push({ card: cards[7], hl: rBlend.map(hl) });
+
+  // layout
+  function fit () {   // clientWidth, not innerWidth: the unscaled stage can widen the layout viewport on phones/players
+    var W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, pt = H > W;
+    var cw = pt ? 1080 : 1920, ch = pt ? 1920 : 1080, s = Math.min(W / cw, H / ch);
+    stage.className = pt ? 'pt' : '';
+    px(stage, { width: cw, height: ch });
+    stage.style.transform = 'translate(' + (W - cw * s) / 2 + 'px,' + (H - ch * s) / 2 + 'px) scale(' + s + ')';
+    if (pt) {
+      px(title, { left: 48, top: 30 });
+      px(wordmark, { left: 562, top: 96, height: 150 });
+      px(hero, { left: 48, top: 92, width: 470, height: 452 });
+      px(blend, { left: 562, top: 328, width: 470 });
+      cards.forEach(function (c, i) { px(c.el, { left: 48 + (i % 3) * 333.5, top: 584 + Math.floor(i / 3) * 212 }); });
+      px(clear, { left: 48, top: 1236, width: 470 }); px(milk, { left: 562, top: 1236, width: 470 });
+      px(sweet, { left: 48, top: 1236, width: 470 });
+      px(foot, { left: 48, top: 1716, width: 984 });
+    } else {
+      px(hero, { left: 44, top: 36, width: 470, height: 452 });
+      px(title, { left: 540, top: 28 });
+      px(wordmark, { left: 1876 - 122, top: 892, height: 80 });
+      cards.forEach(function (c, i) { px(c.el, { left: 540 + (i % 4) * 339.67, top: 88 + Math.floor(i / 4) * 210 }); });
+      px(clear, { left: 44, top: 520, width: 570 }); px(milk, { left: 675, top: 520, width: 570 });
+      px(blend, { left: 1306, top: 520, width: 570 }); px(sweet, { left: 1306, top: 714, width: 570 });
+      px(foot, { left: 44, top: 994, width: 1832 });
+    }
+  }
+  addEventListener('resize', fit); fit();
+
+  // start when every picture is in
+  var left = pics.length, started = false;
+  function one () { if (--left <= 0 && !started) { started = true; start(); } }
+  pics.forEach(function (im) { if (im.complete && im.naturalWidth) one(); else im.onload = im.onerror = one; });
+
+  var cur = -1;
+  function spot (i) {   // one drink at a time: card lifts, cup grows a little, its rows light up; then all settle back
+    cur = i; var it = items[i], tl = gsap.timeline();
+    tl.to(it.card.lift, { y: -7, duration: HOLD * 0.5, ease: 'expo.out' }, 0)
+      .to(it.card.lift, { y: 0, duration: HOLD * 0.5, ease: 'sine.inOut' }, HOLD * 0.72);
+    if (it.card.cup) {
+      tl.to(it.card.cup, { scale: 1.1, duration: HOLD * 0.6, ease: 'expo.out' }, 0)
+        .to(it.card.cup, { scale: 1, duration: HOLD * 0.5, ease: 'sine.inOut' }, HOLD * 0.72);
+    }
+    tl.to(it.hl, { opacity: 1, duration: 0.9, ease: 'sine.out' }, 0)
+      .to(it.hl, { opacity: 0, duration: 1.1, ease: 'sine.inOut' }, HOLD - 0.2);
+  }
+  function next () { spot((cur + 1) % items.length); gsap.delayedCall(HOLD, next); }   // GSAP clock, so a throttled player stays in step
+  function start () {
+    gsap.config({ force3D: true });
+    stage.style.visibility = 'visible';
+    var tl = gsap.timeline();
+    tl.fromTo(hero, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.6, ease: 'expo.out' }, 0);
+    tl.fromTo([title, wordmark], { opacity: 0 }, { opacity: 1, duration: 1.3, ease: 'sine.out' }, 0.15);
+    cards.forEach(function (c, i) { tl.fromTo(c.el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0.25 + i * 0.07); });
+    tl.fromTo([clear, milk, blend, sweet, foot], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'sine.out', stagger: 0.12 }, 0.8);
+    rClear.concat(rMilk, rBlend, rSweet).forEach(function (r, i) { tl.fromTo(r, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out' }, 0.95 + (i % 7) * 0.06 + Math.floor(i / 7) * 0.12); });
+    if (!STILL) tl.call(next, null, 3);
+    if (q.has('at')) setTimeout(function () { gsap.globalTimeline.time(+q.get('at')); }, 60);
+  }
+})();
+</script>
+</body></html>
