@@ -3,18 +3,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kacha Haus · Menu</title>
-<!-- Shop menu board: every item on one page, white board with sections (the layout the owner picked on 2026-12-02).
-     Design canvas 1920x1080 (landscape): a 5 x 4 grid of cells. Clear tea = 2 columns, milk tea = 2 columns, blended = 1 column.
-     The first cell of each section is its title tile; every other cell is one item: small picture on the left, name and price on the right.
-     A portrait screen gets the same cells in 2 columns x 10 rows (1080x1920).
+<!-- Shop menu board: every item on one page (layout the owner picked from a second reference photo, 2026-12-02):
+     pictures on top, text price lists below.
+     Design canvas 1920x1080 (landscape). Top band: one big tile (tea 01) + six tiles (teas 02-07), each a colour block with the
+     name and a picture of the cup on that tea's set. Bottom band: the tea table (one row per tea, two price columns: clear / milk),
+     blended drinks and the sweetness options. A portrait screen gets the same blocks stacked (1080x1920).
      Built for a weak player: every picture is a finished image, only transform/opacity animate, no rounded clips, no filters.
-     Motion: cells rise in once, then one item at a time gets a slow push-in on its picture while its line fills.
-     Names / prices: TEAS, BLENDED, CLEAR, MILK below (from docs/kacha-haus-project-summary.md, 2026-11-27).
-     Pictures: img/t/c01..07 (clear tea, cut from the tall panels) and img/t/m01..07 (milk tea, cut from the square POS photos).
-     Blended drinks have no photo yet (waiting for a real photo of the 22 oz cup), so they show a tinted tile with the mark.
-     Earlier versions: lineup.html (seven tall panels) and cycle.html (one tea at a time).
-     Higed closes up at small sizes, so it is used for the big section titles only; everything else is Anuphan.
-     URL options: ?hold=4 (seconds per item) · ?still=1 (no loop) · ?at=6 (jump the animation to that second, for screenshots) -->
+     Motion: blocks rise in once, then one drink at a time: its picture gets a slow push-in and its row in the list lights up.
+     Names / prices: TEAS, BLENDED, CLEAR, MILK, SWEET below (from docs/kacha-haus-project-summary.md, 2026-11-27).
+     Pictures: img/hero-01.jpg (cut from the square POS photo) and img/t/c02..07.jpg (cut from the tall panels).
+     Tile colours are sampled from the wall of each picture. Blended drinks have no photo yet, so they are list-only.
+     Earlier versions: grid.html (white grid, one card per item), lineup.html (seven tall panels), cycle.html (one tea at a time).
+     Higed closes up at small sizes, so it is used for the big MENU only; everything else is Anuphan.
+     URL options: ?hold=4 (seconds per drink) · ?still=1 (no loop) · ?at=6 (jump the animation to that second, for screenshots) -->
 <style>
 @font-face { font-family: "Higed"; src: url(../blocks/glass/assets/fonts/higed.ttf) format("truetype"); font-display: block; }
 @font-face { font-family: "Anuphan"; font-weight: 100 700; src: url(fonts/anuphan-thai.woff2) format("woff2"); font-display: block;
@@ -24,62 +25,72 @@
 html, body { margin: 0; width: 100%; height: 100%; background: #FBFBFC; overflow: hidden; cursor: none; }
 #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #FBFBFC;
   color: #15152A; font-family: "Anuphan", "Noto Sans Thai", "Thonburi", sans-serif; visibility: hidden; }
-#wordmark, #mark, #tag, .rule, .cell { position: absolute; }
-#tag { text-align: right; white-space: nowrap; font-size: 15px; font-weight: 500; letter-spacing: 4px; line-height: 24px; color: rgba(21,21,42,.55); }
-#tag b { display: block; font-size: 24px; font-weight: 600; letter-spacing: 1px; line-height: 34px; color: #15152A; }
-.rule { background: rgba(21,21,42,.13); }
-.cell { will-change: transform, opacity; backface-visibility: hidden; }
+#wordmark, #mark, #menu, #vr, .tile, .sec { position: absolute; }
+#menu { font-family: "Higed", Impact, sans-serif; font-size: 70px; height: 70px; line-height: 74px; letter-spacing: 3px; text-align: right; white-space: nowrap; }
+#vr { background: rgba(21,21,42,.13); width: 1px; }
+.tile, .sec, .row { will-change: transform, opacity; backface-visibility: hidden; }
 
-/* item card */
-.pic { position: absolute; left: 0; top: 0; width: 140px; height: 196px; overflow: hidden; background: #e9e7e4; }
-.pic img, .pic .ph { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 80%; will-change: transform; backface-visibility: hidden; }
-.pic .ph img { left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; opacity: .92; }
-.tx { position: absolute; left: 160px; top: 0; right: 0; height: 196px; }
-.bar { position: relative; height: 2px; background: rgba(21,21,42,.12); }
-.bar i { position: absolute; left: 0; top: 0; width: 100%; height: 2px; background: #15152A; transform-origin: 0 50%; transform: scaleX(0); will-change: transform, opacity; }
-.num { font-size: 13px; font-weight: 600; letter-spacing: 2.5px; line-height: 18px; margin-top: 12px; color: rgba(21,21,42,.45); }
-.th { font-size: 28px; font-weight: 600; line-height: 38px; margin-top: 2px; white-space: nowrap; }
-.th.two { line-height: 34px; margin-bottom: 4px; }
-.en { font-size: 12.5px; font-weight: 500; letter-spacing: 2.2px; line-height: 18px; color: rgba(21,21,42,.6); white-space: nowrap; }
-.ds { font-size: 14.5px; font-weight: 400; line-height: 20px; margin-top: 7px; color: rgba(21,21,42,.55); }
-.pr { position: absolute; left: 0; bottom: -4px; font-size: 48px; font-weight: 700; line-height: 52px; letter-spacing: -.5px; white-space: nowrap; }
-.pr small { font-size: 24px; font-weight: 500; margin-right: 3px; position: relative; top: -15px; }
+/* picture tiles: colour block with the name + picture; sizes come from fit() */
+.tb { position: absolute; left: 0; top: 0; }
+.tb .num { position: absolute; left: 22px; top: 16px; font-size: 13px; font-weight: 600; letter-spacing: 2.5px; line-height: 18px; opacity: .7; }
+.tb .th { position: absolute; left: 22px; top: 38px; font-size: 34px; font-weight: 600; line-height: 44px; white-space: nowrap; }
+.tb .en { position: absolute; left: 22px; top: 83px; font-size: 12.5px; font-weight: 600; letter-spacing: 2.2px; line-height: 18px; white-space: nowrap; opacity: .8; }
+.tb .ds { position: absolute; left: 22px; bottom: 14px; font-size: 15.5px; font-weight: 500; line-height: 21px; opacity: .85; }
+.pic { position: absolute; right: 0; top: 0; overflow: hidden; }
+.pic img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 80%; will-change: transform; backface-visibility: hidden; }
+.bar { position: absolute; left: 0; right: 0; height: 3px; background: rgba(21,21,42,.1); }
+.bar i { position: absolute; left: 0; top: 0; width: 100%; height: 3px; background: #15152A; transform-origin: 0 50%; transform: scaleX(0); will-change: transform, opacity; }
+.cap { position: absolute; left: 0; right: 0; font-size: 16px; font-weight: 500; line-height: 34px; color: rgba(21,21,42,.6); white-space: nowrap; }
+.cap b { font-size: 20px; font-weight: 700; color: #15152A; margin: 0 14px 0 5px; }
+.big .tb .num { left: 28px; top: 26px; font-size: 15px; }
+.big .tb .th { left: 28px; top: 52px; font-size: 46px; line-height: 58px; }
+.big .tb .en { left: 28px; top: 114px; font-size: 14px; letter-spacing: 2.6px; }
+.big .tb .ds { left: 28px; bottom: 24px; font-size: 19px; line-height: 26px; }
 
-/* section title tile */
-.head { background: #15152A; color: #F4F4FF; height: 196px; }
-.head .oz { position: absolute; left: 26px; top: 22px; font-size: 13px; font-weight: 600; letter-spacing: 3.5px; line-height: 18px; color: rgba(244,244,255,.6); }
-.head .tt { position: absolute; left: 26px; bottom: 96px; font-size: 38px; font-weight: 600; line-height: 46px; white-space: nowrap; }
-.head .te { position: absolute; left: 26px; bottom: 14px; font-family: "Higed", Impact, sans-serif; font-size: 78px; height: 78px; line-height: 82px; letter-spacing: 2px; white-space: nowrap; }
-.head .from { position: absolute; right: 24px; top: 18px; font-size: 13px; font-weight: 500; letter-spacing: 1px; line-height: 18px; text-align: right; color: rgba(244,244,255,.6); }
+/* lists */
+.sec .ti { height: 56px; white-space: nowrap; }
+.sec .ti b { font-size: 32px; font-weight: 700; line-height: 50px; }
+.sec .ti span { font-size: 14px; font-weight: 600; letter-spacing: 2.6px; margin-left: 14px; color: rgba(21,21,42,.55); }
+.sec .col { position: absolute; top: 4px; width: 110px; text-align: center; font-size: 20px; font-weight: 700; line-height: 24px; }
+.sec .col small { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: 2.2px; line-height: 16px; color: rgba(21,21,42,.5); }
+.sec .ln { height: 2px; background: #15152A; }
+.row { position: relative; height: 54px; border-bottom: 1px solid rgba(21,21,42,.12); box-sizing: border-box; white-space: nowrap; }
+.row .hl { position: absolute; left: -14px; right: -14px; top: 0; bottom: 0; background: rgba(21,21,42,.07); opacity: 0; will-change: opacity; }
+.row span { position: absolute; top: 0; line-height: 53px; }
+.row .n { left: 0; font-size: 14px; font-weight: 600; letter-spacing: 2px; color: rgba(21,21,42,.45); }
+.row .t { left: 48px; font-size: 27px; font-weight: 600; }
+.row .e { left: 292px; font-size: 13px; font-weight: 500; letter-spacing: 2.2px; color: rgba(21,21,42,.6); }
+.row .d { left: 478px; font-size: 16.5px; color: rgba(21,21,42,.55); }
+.row .p { width: 110px; text-align: center; font-size: 30px; font-weight: 700; }
+.row .p small { font-size: 16px; font-weight: 500; margin-right: 2px; color: rgba(21,21,42,.55); position: relative; top: -8px; }
+.row.tall { height: 72px; }
+.row.tall .t { left: 0; line-height: 46px; }
+.row.tall .d { left: 0; top: 40px; line-height: 22px; font-size: 15.5px; }
+.row.tall .p { line-height: 71px; width: auto; text-align: right; }
+#sweet .ch { margin-top: 18px; white-space: nowrap; }
+#sweet .ch span { display: inline-block; font-size: 22px; font-weight: 500; line-height: 46px; padding: 0 20px; margin-right: 12px; border: 1.5px solid rgba(21,21,42,.75); }
 
-/* options tile */
-.opt { height: 196px; }
-.opt .lab { font-size: 13px; font-weight: 600; letter-spacing: 2.5px; line-height: 18px; margin-top: 12px; color: rgba(21,21,42,.45); }
-.opt .ti { font-size: 28px; font-weight: 600; line-height: 38px; margin-top: 2px; }
-.opt .ch { margin-top: 16px; white-space: nowrap; }
-.opt .ch span { display: inline-block; font-size: 21px; font-weight: 500; line-height: 44px; padding: 0 18px; margin-right: 10px; border: 1.5px solid rgba(21,21,42,.75); }
-
-/* portrait: smaller cells */
-.pt .pic { width: 110px; height: 154px; }
-.pt .tx { left: 128px; height: 154px; }
-.pt .num { margin-top: 8px; font-size: 12px; line-height: 16px; }
-.pt .th { font-size: 27px; line-height: 34px; }
-.pt .th.two { line-height: 30px; margin-bottom: 2px; }
-.pt .ds { margin-top: 4px; font-size: 14px; line-height: 18px; white-space: nowrap; }
-.pt .pr { font-size: 40px; line-height: 42px; bottom: -3px; }
-.pt .pr small { font-size: 21px; top: -12px; }
-.pt .head, .pt .opt { height: 154px; }
-.pt .head .oz { top: 14px; }
-.pt .head .tt { bottom: 74px; font-size: 32px; line-height: 38px; }
-.pt .head .te { bottom: 8px; font-size: 62px; height: 62px; line-height: 66px; }
-.pt .opt .ch { margin-top: 10px; }
-.pt .opt .ch span { font-size: 19px; line-height: 38px; padding: 0 14px; }
+/* portrait */
+.pt .tb .th { font-size: 28px; line-height: 36px; top: 36px; }
+.pt .tb .en { top: 74px; font-size: 11.5px; letter-spacing: 1.8px; }
+.pt .tb .ds { font-size: 14px; line-height: 19px; }
+.pt .tb .num, .pt .tb .th, .pt .tb .en, .pt .tb .ds { left: 16px; }
+.pt .big .tb .num, .pt .big .tb .th, .pt .big .tb .en, .pt .big .tb .ds { left: 32px; }
+.pt .big .tb .th { font-size: 60px; line-height: 74px; top: 56px; }
+.pt .big .tb .en { top: 134px; font-size: 16px; }
+.pt .cap { font-size: 15px; }
+.pt .cap b { font-size: 19px; margin: 0 10px 0 4px; }
+.pt .row .e { left: 270px; }
+.pt .row .d { left: 446px; }
+.pt .row.tall .d { left: 0; }
+.pt .big .tb .ds { font-size: 21px; line-height: 28px; bottom: 28px; }
 </style></head>
 <body>
 <div id="stage">
   <img id="wordmark" src="img/wordmark-navy.svg" alt="Kacha Haus">
-  <div id="tag"><b>เมนู</b>MODERN CHINESE TEA</div>
+  <div id="menu">MENU</div>
   <img id="mark" src="img/mark-navy.svg" alt="">
+  <div id="vr"></div>
 </div>
 <script src="../poster/gsap.min.js"></script>
 <script>
@@ -87,84 +98,101 @@ html, body { margin: 0; width: 100%; height: 100%; background: #FBFBFC; overflow
   var q = new URLSearchParams(location.search);
   var HOLD = Math.max(2.5, +q.get('hold') || 4), STILL = q.has('still');
   var CLEAR = 60, MILK = 70;
-  var TEAS = [
-    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อูหลงหิน คั่ว' },
-    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อูหลงใบแตก' },
-    { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ' },
-    { th: 'อูหลงข้าวหอม', en: 'RICE OOLONG', d: 'อูหลงใบม้วน กลิ่นข้าวหอม' },
-    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อูหลงหิน ใบม้วน' },
-    { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย' },
-    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อูหลงหอมหมื่นลี้' }
+  var TEAS = [   // c = tile colour, sampled from the wall of that tea's picture
+    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อูหลงหิน คั่ว', c: '#B46F4A' },
+    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อูหลงใบแตก', c: '#C3836C' },
+    { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', c: '#AAAB88' },
+    { th: 'อูหลงข้าวหอม', en: 'RICE OOLONG', d: 'อูหลงใบม้วน กลิ่นข้าวหอม', c: '#AE8A69' },
+    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อูหลงหิน ใบม้วน', c: '#506E5B' },
+    { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย', c: '#DCC6A4' },
+    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อูหลงหอมหมื่นลี้', c: '#D1973A' }
   ];
   var BLENDED = [
-    { th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', d: 'ชาเขียวมะลิ องุ่นแดง บุกใส', p: 99, c: '#74507A' },
-    { th: 'ชาองุ่นปั่น', th2: 'ครีมชีส', en: 'WITH CREAM CHEESE', d: '', p: 119, c: '#A98DAE' }
+    { th: 'ชาองุ่นปั่น', d: 'ชาเขียวมะลิ องุ่นแดง บุกใส', p: 99 },
+    { th: 'ชาองุ่นปั่นครีมชีส', d: 'ชาองุ่นปั่น ท็อปครีมชีสโฟม', p: 119 }
   ];
   var SWEET = ['หวานชลบุรี', 'หวานกรุงเทพ'];
 
-  var stage = document.getElementById('stage');
-  var wordmark = document.getElementById('wordmark'), mark = document.getElementById('mark'), tag = document.getElementById('tag');
+  var stage = document.getElementById('stage'), vr = document.getElementById('vr');
+  var wordmark = document.getElementById('wordmark'), mark = document.getElementById('mark'), menu = document.getElementById('menu');
   function pad (n) { return (n < 10 ? '0' : '') + n; }
   function esc (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function px (el, o) { for (var k in o) el.style[k] = o[k] + 'px'; }
-  function el (cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html || ''; stage.appendChild(d); return d; }
+  function el (cls, html, id) { var d = document.createElement('div'); d.className = cls; if (id) d.id = id; d.innerHTML = html || ''; stage.appendChild(d); return d; }
+  function ink (hex) {   // dark or light text for a tile colour
+    var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 125 ? '#15152A' : '#F4F4FF';
+  }
+  function price (n) { return '<small>฿</small>' + n; }
 
-  // build: cells[] in reading order per section; items[] = the ones that take the spotlight
-  var cells = [], items = [], pics = [];
-  function head (sec, th, en, oz) {
-    cells.push({ sec: sec, el: el('cell head', '<div class="oz">' + oz + '</div><div class="tt">' + esc(th) + '</div><div class="te">' + en + '</div>') });
-  }
-  function card (sec, n, th, en, d, price, src, tint, th2) {
-    var c = el('cell', '<div class="pic">' + (src ? '<img alt="">' : '<div class="ph" style="background:' + tint + '"><img src="img/mark-white.svg" alt=""></div>') + '</div>' +
-      '<div class="tx"><div class="bar"><i></i></div><div class="num">' + n + '</div><div class="th' + (th2 ? ' two' : '') + '">' + esc(th) + (th2 ? '<br>' + esc(th2) : '') + '</div>' +
-      '<div class="en">' + esc(en) + '</div><div class="ds">' + esc(d) + '</div><div class="pr"><small>฿</small>' + price + '</div></div>');
-    var it = { sec: sec, el: c, zoom: c.querySelector('.pic').firstChild, fill: c.querySelector('.bar i') };
-    if (src) pics.push([it.zoom, src]);
-    cells.push(it); items.push(it);
-  }
-  head(0, 'ชาใส', 'CLEAR TEA', '16 OZ');
-  TEAS.forEach(function (t, i) { card(0, pad(i + 1), t.th, t.en, t.d, CLEAR, 'img/t/c' + pad(i + 1) + '.jpg'); });
-  head(1, 'ชานม', 'MILK TEA', '16 OZ');
-  TEAS.forEach(function (t, i) { card(1, pad(i + 1), t.th, t.en, t.d, MILK, 'img/t/m' + pad(i + 1) + '.jpg'); });
-  head(2, 'ชาปั่น', 'BLENDED', '22 OZ');
-  BLENDED.forEach(function (b, i) { card(2, pad(i + 1), b.th, b.en, b.d, b.p, null, b.c, b.th2); });
-  cells.push({ sec: 2, el: el('cell opt', '<div class="bar"></div><div class="lab">SWEETNESS</div><div class="ti">ระดับความหวาน</div><div class="ch">' +
-    SWEET.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>') });
-  var rules = [el('rule'), el('rule'), el('rule')];
+  // build: picture tiles
+  var pics = [];
+  var tiles = TEAS.map(function (t, i) {
+    var d = el('tile' + (i ? '' : ' big'),
+      '<div class="tb" style="background:' + t.c + ';color:' + ink(t.c) + '"><div class="num">' + pad(i + 1) + '</div><div class="th">' + esc(t.th) + '</div>' +
+      '<div class="en">' + esc(t.en) + '</div><div class="ds">' + esc(t.d) + '</div></div>' +
+      '<div class="pic"><img alt=""></div><div class="bar"><i></i></div>' +
+      '<div class="cap">ชาใส<b>' + CLEAR + '</b>ชานม<b>' + MILK + '</b></div>');
+    var o = { el: d, tb: d.querySelector('.tb'), pic: d.querySelector('.pic'), img: d.querySelector('img'), bar: d.querySelector('.bar'), fill: d.querySelector('.bar i'), cap: d.querySelector('.cap') };
+    pics.push([o.img, i ? 'img/t/c' + pad(i + 1) + '.jpg' : 'img/hero-01.jpg']);
+    return o;
+  });
+
+  // build: lists
+  var tea = el('sec', '<div class="ti"><b>ชาจีน</b><span>CHINESE TEA · 16 OZ</span></div>' +
+    '<div class="col c1">ชาใส<small>CLEAR</small></div><div class="col c2">ชานม<small>MILK</small></div><div class="ln"></div>' +
+    TEAS.map(function (t, i) {
+      return '<div class="row"><div class="hl"></div><span class="n">' + pad(i + 1) + '</span><span class="t">' + esc(t.th) + '</span><span class="e">' + esc(t.en) + '</span>' +
+        '<span class="d">' + esc(t.d) + '</span><span class="p c1">' + price(CLEAR) + '</span><span class="p c2">' + price(MILK) + '</span></div>';
+    }).join(''), 'tea');
+  var blend = el('sec', '<div class="ti"><b>ชาปั่น</b><span>BLENDED · 22 OZ</span></div><div class="ln"></div>' +
+    BLENDED.map(function (b) {
+      return '<div class="row tall"><div class="hl"></div><span class="t">' + esc(b.th) + '</span><span class="d">' + esc(b.d) + '</span><span class="p c2">' + price(b.p) + '</span></div>';
+    }).join(''), 'blend');
+  var sweet = el('sec', '<div class="ti"><b>ระดับความหวาน</b><span>SWEETNESS</span></div><div class="ln"></div><div class="ch">' +
+    SWEET.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>', 'sweet');
+  var teaRows = [].slice.call(tea.querySelectorAll('.row')), blendRows = [].slice.call(blend.querySelectorAll('.row'));
+  var c1 = [].slice.call(stage.querySelectorAll('.c1')), c2 = [].slice.call(stage.querySelectorAll('.c2'));
+  // spotlight order: seven teas (tile + row), then the blended rows
+  var items = tiles.map(function (t, i) { return { zoom: t.img, fill: t.fill, hl: teaRows[i].querySelector('.hl') }; })
+    .concat(blendRows.map(function (r) { return { hl: r.querySelector('.hl') }; }));
 
   // layout
+  function tile (t, x, y, w, h, pw) {   // w x h = block + picture, pw = picture width; bar and caption sit under it
+    px(t.el, { left: x, top: y, width: w, height: h + 38 });
+    px(t.tb, { width: w - pw, height: h }); px(t.pic, { width: pw, height: h });
+    px(t.bar, { top: h }); px(t.cap, { top: h + 4 });
+  }
   function fit () {   // clientWidth, not innerWidth: the unscaled stage can widen the layout viewport on phones/players
     var W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, pt = H > W;
     var cw = pt ? 1080 : 1920, ch = pt ? 1920 : 1080, s = Math.min(W / cw, H / ch);
     stage.className = pt ? 'pt' : '';
     px(stage, { width: cw, height: ch });
     stage.style.transform = 'translate(' + (W - cw * s) / 2 + 'px,' + (H - ch * s) / 2 + 'px) scale(' + s + ')';
-    var n = [0, 0, 0];
-    if (pt) {   // 2 columns x 10 rows: clear 4 rows, milk 4 rows, blended 2 rows
-      var m = 48, w = 478, gx = 28, top = 150, rh = 172, sg = 22;
-      cells.forEach(function (c) {
-        var i = n[c.sec]++, col = i % 2, row = Math.floor(i / 2) + c.sec * 4;
-        px(c.el, { left: m + col * (w + gx), top: top + row * rh + c.sec * sg, width: w });
-      });
-      px(wordmark, { left: m, top: 34, height: 80 });
-      px(mark, { left: 1080 - m - 50, top: 49, width: 50, height: 50 });
-      px(tag, { left: 1080 - m - 50 - 24 - 400, top: 46, width: 400 });
-      px(rules[0], { left: m, top: 128, width: 1080 - m * 2, height: 1 });
-      px(rules[1], { left: m, top: top + 4 * rh + sg / 2 - 10, width: 1080 - m * 2, height: 1 });
-      px(rules[2], { left: m, top: top + 8 * rh + sg * 1.5 - 10, width: 1080 - m * 2, height: 1 });
-    } else {    // 5 columns x 4 rows: clear 2 columns, milk 2 columns, blended 1 column
-      var x0 = [60, 795, 1530], cwid = 330, cgap = 26, gtop = 152, pitch = 226;
-      cells.forEach(function (c) {
-        var i = n[c.sec]++, two = c.sec < 2, col = two ? i % 2 : 0, row = two ? Math.floor(i / 2) : i;
-        px(c.el, { left: x0[c.sec] + col * (cwid + cgap), top: gtop + row * pitch, width: cwid });
-      });
-      px(wordmark, { left: 60, top: 26, height: 80 });
-      px(mark, { left: 1860 - 54, top: 39, width: 54, height: 54 });
-      px(tag, { left: 1860 - 54 - 26 - 400, top: 37, width: 400 });
-      px(rules[0], { left: 60, top: 128, width: 1800, height: 1 });
-      px(rules[1], { left: 770, top: gtop, width: 1, height: 3 * pitch + 196 });
-      px(rules[2], { left: 1505, top: gtop, width: 1, height: 3 * pitch + 196 });
+    var pw = 110;   // price column width
+    if (pt) {
+      var m = 48, iw = 984;
+      px(wordmark, { left: m, top: 30, height: 80 });
+      px(mark, { left: 1080 - m - 52, top: 44, width: 52, height: 52 });
+      px(menu, { left: 1080 - m - 52 - 24 - 300, top: 36, width: 300 });
+      tile(tiles[0], m, 138, iw, 380, 361);
+      for (var i = 1; i < 7; i++) tile(tiles[i], m + ((i - 1) % 3) * 334, 580 + Math.floor((i - 1) / 3) * 216, 316, 162, 116);
+      px(tea, { left: m, top: 1036, width: iw });
+      px(blend, { left: m, top: 1528, width: iw });
+      px(sweet, { left: m, top: 1766, width: iw });
+      px(vr, { left: 0, top: 0, height: 0 });
+    } else {
+      px(wordmark, { left: 60, top: 20, height: 76 });
+      px(mark, { left: 1860 - 54, top: 31, width: 54, height: 54 });
+      px(menu, { left: 1860 - 54 - 28 - 300, top: 23, width: 300 });
+      tile(tiles[0], 60, 118, 610, 400, 380);
+      for (var j = 1; j < 7; j++) tile(tiles[j], 694 + ((j - 1) % 3) * 396, 118 + Math.floor((j - 1) / 3) * 230, 374, 170, 122);
+      px(tea, { left: 60, top: 590, width: 1130 });
+      px(blend, { left: 1280, top: 590, width: 580 });
+      px(sweet, { left: 1280, top: 836, width: 580 });
+      px(vr, { left: 1235, top: 596, height: 432 });
     }
+    c1.forEach(function (e) { e.style.right = pw + 'px'; }); c2.forEach(function (e) { e.style.right = '0px'; });
   }
   addEventListener('resize', fit); fit();
 
@@ -173,27 +201,27 @@ html, body { margin: 0; width: 100%; height: 100%; background: #FBFBFC; overflow
   pics.forEach(function (p) { p[0].onload = p[0].onerror = function () { if (--left === 0) start(); }; p[0].src = p[1]; });
 
   var cur = -1;
-  function spot (i) {   // one item at a time: a slow push-in on its picture while its line fills, then both settle back
-    cur = i; var it = items[i];
-    gsap.timeline()
-      .to(it.zoom, { scale: 1.09, duration: HOLD * 0.55, ease: 'power2.out' }, 0)
-      .to(it.zoom, { scale: 1, duration: HOLD * 0.6, ease: 'sine.inOut' }, HOLD * 0.72)
-      .fromTo(it.fill, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: HOLD * 0.9, ease: 'power1.out' }, 0)
-      .to(it.fill, { opacity: 0, duration: 0.9, ease: 'sine.out' }, HOLD);
+  function spot (i) {   // one drink at a time: slow push-in on its picture, its line fills, its row in the list lights up; then all settle back
+    cur = i; var it = items[i], tl = gsap.timeline();
+    if (it.zoom) {
+      tl.to(it.zoom, { scale: 1.09, duration: HOLD * 0.55, ease: 'power2.out' }, 0)
+        .to(it.zoom, { scale: 1, duration: HOLD * 0.6, ease: 'sine.inOut' }, HOLD * 0.72)
+        .fromTo(it.fill, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: HOLD * 0.9, ease: 'power1.out' }, 0)
+        .to(it.fill, { opacity: 0, duration: 0.9, ease: 'sine.out' }, HOLD);
+    }
+    tl.to(it.hl, { opacity: 1, duration: 0.9, ease: 'sine.out' }, 0)
+      .to(it.hl, { opacity: 0, duration: 1.1, ease: 'sine.inOut' }, HOLD - 0.2);
   }
   function next () { spot((cur + 1) % items.length); gsap.delayedCall(HOLD, next); }   // GSAP clock, so a throttled player stays in step
   function start () {
     gsap.config({ force3D: true });
     stage.style.visibility = 'visible';
     var tl = gsap.timeline();
-    tl.fromTo([wordmark, tag, mark], { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'sine.out' }, 0);
-    tl.fromTo(rules, { opacity: 0 }, { opacity: 1, duration: 1.6, ease: 'sine.out' }, 0.2);
-    var n = [0, 0, 0];
-    cells.forEach(function (c) {   // rise in section by section, top to bottom
-      var i = n[c.sec]++;
-      tl.fromTo(c.el, { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0.25 + c.sec * 0.22 + i * 0.07);
-    });
-    if (!STILL) tl.call(next, null, 2.6);
+    tl.fromTo([wordmark, menu, mark, vr], { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'sine.out' }, 0);
+    tiles.forEach(function (t, i) { tl.fromTo(t.el, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0.2 + i * 0.08); });
+    tl.fromTo([tea, blend, sweet], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'sine.out', stagger: 0.15 }, 0.75);
+    teaRows.concat(blendRows).forEach(function (r, i) { tl.fromTo(r, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.3, ease: 'expo.out' }, 0.9 + i * 0.06); });
+    if (!STILL) tl.call(next, null, 2.8);
     if (q.has('at')) setTimeout(function () { gsap.globalTimeline.time(+q.get('at')); }, 60);
   }
 })();
