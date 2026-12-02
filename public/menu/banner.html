@@ -95,13 +95,13 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   var HOLD = Math.max(2.5, +q.get('hold') || 4), STILL = q.has('still');
   var CLEAR = 60, MILK = 70;
   var TEAS = [   // kind: o = oolong list, g = green tea list · tag = round corner tag · ink: w = white text on the banner, k = dark · fs = name size if long
-    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อูหลงหิน คั่ว', kind: 'o', tag: 'อูหลง', ink: 'w' },
-    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อูหลงใบแตก', kind: 'o', tag: 'อูหลง', ink: 'w' },
+    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อู่หลงหิน คั่ว', kind: 'o', tag: 'อู่หลง', ink: 'w' },
+    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อู่หลงใบแตก', kind: 'o', tag: 'อู่หลง', ink: 'w' },
     { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', kind: 'g', tag: 'ชาเขียว', ink: 'w' },
-    { th: 'อูหลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', kind: 'o', tag: 'อูหลง', ink: 'k', fs: 25 },
-    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อูหลงหิน ใบม้วน', kind: 'o', tag: 'อูหลง', ink: 'w' },
+    { th: 'อู่หลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', kind: 'o', tag: 'อู่หลง', ink: 'k', fs: 25 },
+    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อู่หลงหิน ใบม้วน', kind: 'o', tag: 'อู่หลง', ink: 'w' },
     { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย', kind: 'g', tag: 'ชาเขียว', ink: 'k' },
-    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อูหลงหอมหมื่นลี้', kind: 'o', tag: 'อูหลง', ink: 'w' }
+    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อู่หลงหอมหมื่นลี้', kind: 'o', tag: 'อู่หลง', ink: 'w' }
   ];
   var GRAPE = { th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', tag: 'ปั่น<br>22 oz', ink: 'w' };   // eighth card: no cup photo yet, grapes stand in
   var BLENDED = [
@@ -138,7 +138,7 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     return '<div class="row"><div class="hl"></div><span class="t">' + esc(name) + '</span><span class="d">' + esc(desc) + '</span>' + (a ? '<span class="a">' + a + '</span>' : '') + (p ? '<span class="p">' + price(p) + '</span>' : '') + '</div>';
   }
   function teaRows (kind) { return TEAS.filter(function (t) { return t.kind === kind; }).map(function (t) { return row(t.th, t.d, CLEAR, MILK); }).join(''); }
-  var oolong = list('oolong', 'ชาอูหลง', 'แก้ว 16 oz', 'ชาใส', 'ชานม', teaRows('o'));
+  var oolong = list('oolong', 'ชาอู่หลง', 'แก้ว 16 oz', 'ชาใส', 'ชานม', teaRows('o'));
   var green = list('green', 'ชาเขียว', 'แก้ว 16 oz', 'ชาใส', 'ชานม', teaRows('g'));
   var blend = list('blend', 'ชาปั่น', 'ชาเขียวมะลิ · แก้ว 22 oz', '', 'ราคา', BLENDED.map(function (b) { return row(b.th, b.d, 0, b.p); }).join(''));
   var sweet = list('sweet', 'ระดับความหวาน', 'ชาใส / ชานม เลือกได้', '', '', SWEET.map(function (s) { return row(s, '', 0, 0); }).join(''));

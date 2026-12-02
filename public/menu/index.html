@@ -7,20 +7,23 @@
      (refs/menu-board/ref-2026-12-02-auntie-jenny.jpg in the main repo), part by part:
      · top left: rounded group photo; below it a tall ingredient strip
      · top right: title + two rows of four cards. A card = the top half of a picture card (rounded top corners, square cut bottom)
-       with the name and a round orange tag in its corner, a cut-out cup standing in front of it and reaching below the cut,
-       two or three cut-out ingredients floating beside the cup, and the prices under the cut on the left
-     · bottom: text price lists in three columns, no row lines: name, a dark price column and an orange price column
-     · a dashed line and a footnote line at the very bottom
+       with the name on it, a cut-out cup standing in front of it and reaching below the cut, two or three cut-out ingredients
+       floating beside the cup, and the prices under the cut on the left. The two recommended teas carry a "แนะนำ" badge
+       (rec: 1 in TEAS); the other cards have nothing in the corner (owner, 2026-12-02: no stamps)
+     · bottom: one price list for all seven teas, set in two columns (name, a dark price column and an orange price column);
+       the blended drinks and the sweetness levels are separate blocks on the right (owner, 2026-12-02: do not split the teas by kind)
+     · a dashed line and a footnote line at the very bottom, with the small wordmark tucked into the corner
      Design canvas 1920x1080 (landscape); a portrait screen gets a 1080x1920 arrangement of the same blocks.
      Built for a weak player: rounded corners are baked into the JPGs (white corners on the white board), the cup is one small
      PNG shared by every card, and only transform/opacity animate. No CSS clipping, no filters.
      Motion: blocks rise in once; the ingredients beside each cup drift gently all the time; the rows of the price lists
      light up one drink at a time. The cups themselves stay still (owner, 2026-12-02).
      Names / prices: TEAS, GRAPE, BLENDED, CLEAR, MILK, SWEET below (from docs/kacha-haus-project-summary.md, 2026-11-27).
-     Pictures: img/b/hero.jpg, img/b/strip.jpg, img/b/bh-01..08.jpg (half cards), img/cup-s2.png, img/b/grape-cup.png,
+     Pictures: img/b/hero.jpg, img/b/strip.jpg, img/b/bh-01..08.jpg (half cards), img/cup-s2.png, img/b/grape-solo.png,
      img/b/el-0N-a/b/c.png (floating ingredients, three per drink).
-     Prompts: docs/higgsfield-menu-photos.md v27 in the main repo. The frappe card uses the cup-in-hand cut-out of the shop's grape poster (img/b/grape-cup.png).
-     Earlier versions: float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
+     Prompts: docs/higgsfield-menu-photos.md v27 in the main repo. The frappe card uses the shop's own picture of the 22 oz grape cup,
+     cut out (img/b/grape-solo.png). Spelling: อู่หลง, with mai ek (owner, 2026-12-02).
+     Earlier versions: stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
      URL options: ?hold=4 (seconds per drink) · ?still=1 (no loop) · ?calm=1 (ingredients do not drift, for a player that struggles)
      · ?at=7 (jump the animation to that second, for screenshots) -->
 <style>
@@ -42,16 +45,14 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 .card .bn { position: absolute; left: 0; top: 0; width: 317px; height: 96px; }
 .card .obj { position: absolute; }
 .card .cup { left: 184px; top: 36px; width: 93px; height: 156px; }
-.card .hand { left: 140px; top: 10px; width: 140px; height: 184px; }
+.card .solo { left: 188px; top: 13px; width: 86px; height: 179px; }
 .card .fl { position: absolute; will-change: transform; backface-visibility: hidden; }
 .card .nm { position: absolute; left: 16px; top: 12px; font-size: 27px; font-weight: 700; line-height: 34px; white-space: nowrap; }
 .card .en { position: absolute; left: 17px; top: 51px; font-size: 11.5px; font-weight: 700; letter-spacing: 1.6px; line-height: 16px; white-space: nowrap; opacity: .92; }
 .card .w { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 0 10px rgba(0,0,0,.25); }
 .card .k { color: #2A2118; text-shadow: 0 0 8px rgba(255,255,255,.7); }
-.card .tag { position: absolute; right: -5px; top: -7px; width: 46px; height: 46px; border-radius: 23px; background: #FF6A1A; color: #fff; text-align: center;
-  font-size: 11.5px; font-weight: 700; line-height: 13px; white-space: nowrap; }
-.card .tag span { position: absolute; left: 0; right: 0; top: 50%; margin-top: -7px; transform: rotate(12deg); }
-.card .tag.two span { margin-top: -13px; }
+.card .rec { position: absolute; right: -7px; top: -11px; height: 30px; padding: 0 13px; border-radius: 15px; background: #FF6A1A; color: #fff;
+  font-size: 16px; font-weight: 700; line-height: 30px; white-space: nowrap; }
 .card .p1 { position: absolute; left: 4px; top: 106px; font-size: 26px; font-weight: 700; font-style: italic; line-height: 30px; white-space: nowrap; color: #F2590D; }
 .card .p1 u { display: inline-block; vertical-align: 3px; margin-right: 8px; padding: 0 9px; height: 22px; border-radius: 11px; background: #FFE6D5;
   font-size: 14px; font-weight: 700; line-height: 22px; text-decoration: none; }
@@ -68,16 +69,20 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 .sec .hd i { right: 8px; width: 72px; height: 26px; border-radius: 13px; background: #FFE6D5; font-size: 17px; font-weight: 700; font-style: italic; color: #F2590D; }
 .sec .ln { height: 2px; background: #1B1B2B; margin-right: 98px; }
 .sec.plain .ln { margin-right: 0; }
+.sec .cl { position: absolute; top: 0; height: 56px; }   /* column labels of the two-column tea list */
+.sec .col { position: absolute; top: 56px; }
 .sec .rows { padding-top: 6px; }
-.row { position: relative; height: 66px; white-space: nowrap; will-change: transform, opacity; backface-visibility: hidden; }
+.row { position: relative; height: 84px; white-space: nowrap; will-change: transform, opacity; backface-visibility: hidden; }
 .row .hl { position: absolute; left: -14px; right: -8px; top: 6px; bottom: 6px; border-radius: 12px; background: rgba(242,89,13,.13); opacity: 0; will-change: opacity; }
-.row span { position: absolute; top: 0; line-height: 65px; }
-.row .t { left: 0; font-size: 28px; font-weight: 500; }
-.row .d { left: 192px; font-size: 15px; color: rgba(27,27,43,.5); }
-.row .a { right: 100px; width: 70px; text-align: center; font-size: 26px; font-weight: 600; }
-.row .p { right: 0; width: 88px; text-align: center; font-size: 30px; font-weight: 700; font-style: italic; color: #F2590D; }
-.row .p small { font-size: 16px; font-weight: 600; margin-right: 1px; position: relative; top: -8px; }
-#blend .row .d { left: 252px; }
+.row span { position: absolute; }
+.row .t { left: 0; top: 12px; font-size: 31px; font-weight: 600; line-height: 38px; }
+.row .d { left: 1px; top: 51px; font-size: 15.5px; line-height: 20px; color: rgba(27,27,43,.5); }
+.row .a { right: 100px; top: 0; width: 70px; text-align: center; font-size: 28px; font-weight: 600; line-height: 83px; }
+.row .p { right: 0; top: 0; width: 88px; text-align: center; font-size: 33px; font-weight: 700; font-style: italic; line-height: 83px; color: #F2590D; }
+.row .p small { font-size: 17px; font-weight: 600; margin-right: 1px; position: relative; top: -9px; }
+#sweet .opts { padding-top: 20px; white-space: nowrap; }
+#sweet .opts span { display: inline-block; height: 54px; padding: 0 26px; margin-right: 14px; border-radius: 27px; background: #FFE6D5; font-size: 25px; font-weight: 600; line-height: 54px;
+  will-change: transform, opacity; backface-visibility: hidden; }
 #foot { height: 44px; border-top: 1.5px dashed rgba(27,27,43,.28); font-size: 15.5px; font-weight: 500; line-height: 44px; white-space: nowrap; color: rgba(27,27,43,.62); }
 #foot i { display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: #FF8A3D; margin: 0 9px 1px 0; }
 #foot span { margin-right: 44px; }
@@ -101,16 +106,16 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   var HOLD = Math.max(2.5, +q.get('hold') || 4), STILL = q.has('still'), CALM = q.has('calm');
   var CLEAR = 60, MILK = 70;
   // fl = ingredients floating beside the cup: [file letter, left, top, width, in front of the cup (1) or behind it (0)], px inside the 317-wide card
-  var TEAS = [   // kind: o = oolong list, g = green tea list · tag = round corner tag · ink: w = white text on the banner, k = dark · fs = name size if long
-    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อูหลงหิน คั่ว', kind: 'o', tag: 'อูหลง', ink: 'w', fl: [['b', 262, 84, 54, 0], ['a', 142, 140, 56, 1], ['c', 166, 62, 15, 0]] },
-    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อูหลงใบแตก', kind: 'o', tag: 'อูหลง', ink: 'w', fl: [['b', 258, 92, 56, 0], ['a', 138, 132, 58, 1], ['c', 158, 70, 34, 0]] },
-    { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', kind: 'g', tag: 'ชาเขียว', ink: 'w', fl: [['b', 262, 88, 50, 0], ['a', 150, 134, 52, 1], ['c', 154, 60, 38, 0]] },
-    { th: 'อูหลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', kind: 'o', tag: 'อูหลง', ink: 'k', fs: 25, fl: [['c', 262, 86, 52, 0], ['a', 132, 146, 66, 1], ['b', 160, 66, 30, 0]] },
-    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อูหลงหิน ใบม้วน', kind: 'o', tag: 'อูหลง', ink: 'w', fl: [['a', 258, 90, 58, 0], ['b', 142, 144, 54, 1], ['c', 154, 68, 38, 0]] },
-    { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย', kind: 'g', tag: 'ชาเขียว', ink: 'k', fl: [['c', 256, 90, 60, 0], ['a', 142, 130, 58, 1], ['b', 160, 58, 30, 0]] },
-    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อูหลงหอมหมื่นลี้', kind: 'o', tag: 'อูหลง', ink: 'w', fl: [['c', 262, 92, 52, 0], ['a', 134, 138, 64, 1], ['b', 156, 68, 36, 0]] }
+  var TEAS = [   // rec: 1 = "แนะนำ" badge on the card · ink: w = white text on the banner, k = dark · fs = name size if long
+    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อู่หลงหิน คั่ว', rec: 1, ink: 'w', fl: [['b', 262, 84, 54, 0], ['a', 142, 140, 56, 1], ['c', 166, 62, 15, 0]] },
+    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อู่หลงใบแตก', ink: 'w', fl: [['b', 258, 92, 56, 0], ['a', 138, 132, 58, 1], ['c', 158, 70, 34, 0]] },
+    { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', rec: 1, ink: 'w', fl: [['b', 262, 88, 50, 0], ['a', 150, 134, 52, 1], ['c', 154, 60, 38, 0]] },
+    { th: 'อู่หลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', ink: 'k', fs: 25, fl: [['c', 262, 86, 52, 0], ['a', 132, 146, 66, 1], ['b', 160, 66, 30, 0]] },
+    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อู่หลงหิน ใบม้วน', ink: 'w', fl: [['a', 258, 90, 58, 0], ['b', 142, 144, 54, 1], ['c', 154, 68, 38, 0]] },
+    { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย', ink: 'k', fl: [['c', 256, 90, 60, 0], ['a', 142, 130, 58, 1], ['b', 160, 58, 30, 0]] },
+    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อู่หลงหอมหมื่นลี้', ink: 'w', fl: [['c', 262, 92, 52, 0], ['a', 134, 138, 64, 1], ['b', 156, 68, 36, 0]] }
   ];
-  var GRAPE = { th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', tag: 'ปั่น<br>22 oz', ink: 'w', fl: [['b', 274, 100, 48, 0], ['a', 274, 152, 42, 1], ['c', 140, 166, 26, 1]] };   // eighth card: the poster's cup-in-hand cut-out
+  var GRAPE = { th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', ink: 'w', fl: [['b', 268, 92, 46, 0], ['a', 258, 150, 42, 1], ['c', 152, 156, 26, 1]] };   // eighth card: the shop's 22 oz grape cup, cut out
   var BLENDED = [
     { th: 'ชาองุ่นปั่น', d: 'องุ่นแดง บุกใส', p: 99 },
     { th: 'ชาองุ่นปั่นครีมชีส', d: 'ท็อปครีมชีสโฟม', p: 119 }
@@ -134,34 +139,36 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     });
     var d = el('card', '<img class="bn" src="img/b/bh-' + n + '.jpg" alt="">' +
       '<div class="' + t.ink + '"><div class="nm"' + (t.fs ? ' style="font-size:' + t.fs + 'px"' : '') + '>' + esc(t.th) + '</div><div class="en">' + esc(t.en) + '</div></div>' +
-      back + '<img class="obj ' + (obj === 'cup' ? 'cup" src="img/cup-s2.png"' : 'hand" src="img/b/grape-cup.png"') + ' alt="">' + front +
-      '<div class="tag' + (t.tag.indexOf('<br>') > 0 ? ' two' : '') + '"><span>' + t.tag + '</span></div>' +
+      back + '<img class="obj ' + (obj === 'cup' ? 'cup" src="img/cup-s2.png"' : 'solo" src="img/b/grape-solo.png"') + ' alt="">' + front +
+      (t.rec ? '<div class="rec">แนะนำ</div>' : '') +
       '<div class="p1"><u>' + l1 + '</u>' + price(p1) + '</div><div class="p2">' + l2 + '<b>' + price(p2) + '</b></div>');
     return { el: d, fl: [].slice.call(d.querySelectorAll('.fl')) };
   }
   var cards = TEAS.map(function (t, i) { return card(i, t, 'cup', 'ชาใส', CLEAR, 'ชานม', MILK); });
-  cards.push(card(7, GRAPE, 'hand', 'ปั่น', BLENDED[0].p, 'ครีมชีส', BLENDED[1].p));
+  cards.push(card(7, GRAPE, 'solo', 'ปั่น', BLENDED[0].p, 'ครีมชีส', BLENDED[1].p));
 
-  // price lists
-  function list (id, th, note, a, p, rows) {
-    return el('sec' + (p ? '' : ' plain'), '<div class="hd"><b>' + th + '</b><span>' + note + '</span>' + (a ? '<u>' + a + '</u>' : '') + (p ? '<i>' + p + '</i>' : '') + '</div><div class="ln"></div><div class="rows">' + rows + '</div>', id);
+  // price lists: all seven teas in one list of two columns; blended drinks and sweetness on their own
+  function labels (a, p) { return (a ? '<u>' + a + '</u>' : '') + (p ? '<i>' + p + '</i>' : ''); }
+  function list (id, th, note, a, p, body) {
+    return el('sec' + (p ? '' : ' plain'), '<div class="hd"><b>' + th + '</b><span>' + note + '</span>' + labels(a, p) + '</div><div class="ln"></div>' + body, id);
   }
   function row (name, desc, a, p) {
     return '<div class="row"><div class="hl"></div><span class="t">' + esc(name) + '</span><span class="d">' + esc(desc) + '</span>' + (a ? '<span class="a">' + a + '</span>' : '') + (p ? '<span class="p">' + price(p) + '</span>' : '') + '</div>';
   }
-  function teaRows (kind) { return TEAS.filter(function (t) { return t.kind === kind; }).map(function (t) { return row(t.th, t.d, CLEAR, MILK); }).join(''); }
-  var oolong = list('oolong', 'ชาอูหลง', 'แก้ว 16 oz', 'ชาใส', 'ชานม', teaRows('o'));
-  var green = list('green', 'ชาเขียว', 'แก้ว 16 oz', 'ชาใส', 'ชานม', teaRows('g'));
-  var blend = list('blend', 'ชาปั่น', 'ชาเขียวมะลิ · แก้ว 22 oz', '', 'ราคา', BLENDED.map(function (b) { return row(b.th, b.d, 0, b.p); }).join(''));
-  var sweet = list('sweet', 'ระดับความหวาน', 'ชาใส / ชานม เลือกได้', '', '', SWEET.map(function (s) { return row(s, '', 0, 0); }).join(''));
+  var HALF = Math.ceil(TEAS.length / 2);
+  function teaCol (from, to) { return '<div class="col"><div class="ln"></div><div class="rows">' + TEAS.slice(from, to).map(function (t) { return row(t.th, t.d, CLEAR, MILK); }).join('') + '</div></div>'; }
+  var teas = el('sec', '<div class="hd"><b>เมนูชา</b><span>แก้ว 16 oz</span><div class="cl">' + labels('ชาใส', 'ชานม') + '</div><div class="cl">' + labels('ชาใส', 'ชานม') + '</div></div>' + teaCol(0, HALF) + teaCol(HALF), 'teas');
+  var tcl = teas.querySelectorAll('.cl'), tcol = teas.querySelectorAll('.col');
+  var blend = list('blend', 'ชาปั่น', 'ชาเขียวมะลิ · แก้ว 22 oz', '', 'ราคา', '<div class="rows">' + BLENDED.map(function (b) { return row(b.th, b.d, 0, b.p); }).join('') + '</div>');
+  var sweet = list('sweet', 'ระดับความหวาน', 'ชาใส / ชานม เลือกได้', '', '', '<div class="opts">' + SWEET.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>');
   var foot = el('', '<span><i></i>ชาใส / ชานม · แก้วกระดาษ 16 oz</span><span><i></i>ชาปั่น · แก้ว 22 oz</span><span><i></i>ชาใส / ชานม เลือกระดับความหวานได้: ' + SWEET.join(' / ') + '</span>', 'foot');
-  function rowsOf (s) { return [].slice.call(s.querySelectorAll('.row')); }
-  var rO = rowsOf(oolong), rG = rowsOf(green), rB = rowsOf(blend), rS = rowsOf(sweet);
+  function rowsOf (x) { return [].slice.call(x.querySelectorAll('.row')); }
+  var rT = rowsOf(teas), rB = rowsOf(blend), rS = [].slice.call(sweet.querySelectorAll('.opts span'));
   function hl (r) { return r.querySelector('.hl'); }
   // spotlight order: seven teas (the tea's row), then the grape frappe (both blended rows)
-  var no = 0, ng = 0;
-  var items = TEAS.map(function (t) { return { hl: [hl(t.kind === 'o' ? rO[no++] : rG[ng++])] }; });
+  var items = TEAS.map(function (t, i) { return { hl: [hl(rT[i])] }; });
   items.push({ hl: rB.map(hl) });
+  function cols (w, gap) { [0, 1].forEach(function (k) { px(tcl[k], { left: k * (w + gap), width: w }); px(tcol[k], { left: k * (w + gap), width: w }); }); }
 
   // layout
   function fit () {   // clientWidth, not innerWidth: the unscaled stage can widen the layout viewport on phones/players
@@ -172,22 +179,21 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     stage.style.transform = 'translate(' + (W - cw * s) / 2 + 'px,' + (H - ch * s) / 2 + 'px) scale(' + s + ')';
     if (pt) {
       px(title, { left: 48, top: 30 });
-      px(wordmark, { left: 562, top: 96, height: 150 });
+      px(wordmark, { left: 965, top: 22, height: 44 });
       px(hero, { left: 48, top: 92, width: 470, height: 452 });
-      px(blend, { left: 562, top: 330, width: 470 });
+      px(blend, { left: 562, top: 92, width: 470 }); px(sweet, { left: 562, top: 376, width: 470 });
       cards.forEach(function (c, i) { px(c.el, { left: 48 + (i % 3) * 333.5, top: 590 + Math.floor(i / 3) * 212 }); });
-      px(oolong, { left: 48, top: 1240, width: 470 }); px(green, { left: 562, top: 1240, width: 470 });
-      px(sweet, { left: 562, top: 1470, width: 470 });
+      px(teas, { left: 48, top: 1240, width: 984 }); cols(470, 44);
       px(foot, { left: 48, top: 1720, width: 984 });
     } else {
       px(hero, { left: 44, top: 36, width: 470, height: 452 });
       px(title, { left: 540, top: 28 });
       cards.forEach(function (c, i) { px(c.el, { left: 540 + (i % 4) * 339.67, top: 88 + Math.floor(i / 4) * 210 }); });
       px(strip, { left: 44, top: 520, width: 170, height: 440 });
-      px(oolong, { left: 262, top: 516, width: 492 });
-      px(green, { left: 820, top: 516, width: 492 }); px(blend, { left: 820, top: 750, width: 492 });
-      px(sweet, { left: 1378, top: 516, width: 492 });
-      px(wordmark, { left: 1378, top: 778, height: 150 });
+      px(teas, { left: 262, top: 516, width: 1050 }); cols(492, 66);
+      px(blend, { left: 1378, top: 516, width: 492 });
+      px(sweet, { left: 1378, top: 782, width: 492 });
+      px(wordmark, { left: 1809, top: 1000, height: 44 });   // small, in the corner of the footnote line
       px(foot, { left: 44, top: 994, width: 1832 });
     }
   }
@@ -224,8 +230,8 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     tl.fromTo(strip, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.6, ease: 'expo.out' }, 0.5);
     tl.fromTo([title, wordmark], { opacity: 0 }, { opacity: 1, duration: 1.3, ease: 'sine.out' }, 0.15);
     cards.forEach(function (c, i) { tl.fromTo(c.el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0.25 + i * 0.07); });
-    tl.fromTo([oolong, green, blend, sweet, foot], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'sine.out', stagger: 0.12 }, 0.8);
-    rO.concat(rG, rB, rS).forEach(function (r, i) { tl.fromTo(r, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out' }, 0.95 + i * 0.06); });
+    tl.fromTo([teas, blend, sweet, foot], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'sine.out', stagger: 0.12 }, 0.8);
+    rT.concat(rB, rS).forEach(function (r, i) { tl.fromTo(r, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out' }, 0.95 + i * 0.06); });
     if (!CALM) drift();
     if (!STILL) tl.call(next, null, 3);
     if (q.has('at')) setTimeout(function () { gsap.globalTimeline.time(+q.get('at')); }, 60);
