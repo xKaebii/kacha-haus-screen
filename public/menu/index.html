@@ -3,148 +3,196 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kacha Haus · Menu</title>
-<!-- Shop menu board: every item on one page. Design canvas 1920x1080 (landscape).
-     Seven tall panels side by side, one per tea (img/panel-01..07.jpg: tinted set + the same cup in each), names and prices under each,
-     blended drinks in the footer. A portrait screen gets a 1080x1920 arrangement (4 + 3 panels).
-     Built for a weak player: every layer is a finished image and only transform/opacity animate.
-     Motion: panels and captions rise in once, then one tea at a time gets a slow push-in while its line fills.
+<!-- Shop menu board: every item on one page, white board with sections (the layout the owner picked on 2026-12-02).
+     Design canvas 1920x1080 (landscape): a 5 x 4 grid of cells. Clear tea = 2 columns, milk tea = 2 columns, blended = 1 column.
+     The first cell of each section is its title tile; every other cell is one item: small picture on the left, name and price on the right.
+     A portrait screen gets the same cells in 2 columns x 10 rows (1080x1920).
+     Built for a weak player: every picture is a finished image, only transform/opacity animate, no rounded clips, no filters.
+     Motion: cells rise in once, then one item at a time gets a slow push-in on its picture while its line fills.
      Names / prices: TEAS, BLENDED, CLEAR, MILK below (from docs/kacha-haus-project-summary.md, 2026-11-27).
-     Panel sources: digital/menu-photos/layers-tall in the main repo. The earlier one-tea-at-a-time version is cycle.html.
-     Higed closes up at small sizes, so the small text is Anuphan.
-     URL options: ?hold=5 (seconds per tea) · ?still=1 (no loop) · ?at=4 (jump the animation to that second, for screenshots) -->
+     Pictures: img/t/c01..07 (clear tea, cut from the tall panels) and img/t/m01..07 (milk tea, cut from the square POS photos).
+     Blended drinks have no photo yet (waiting for a real photo of the 22 oz cup), so they show a tinted tile with the mark.
+     Earlier versions: lineup.html (seven tall panels) and cycle.html (one tea at a time).
+     Higed closes up at small sizes, so it is used for the big section titles only; everything else is Anuphan.
+     URL options: ?hold=4 (seconds per item) · ?still=1 (no loop) · ?at=6 (jump the animation to that second, for screenshots) -->
 <style>
+@font-face { font-family: "Higed"; src: url(../blocks/glass/assets/fonts/higed.ttf) format("truetype"); font-display: block; }
 @font-face { font-family: "Anuphan"; font-weight: 100 700; src: url(fonts/anuphan-thai.woff2) format("woff2"); font-display: block;
   unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
 @font-face { font-family: "Anuphan"; font-weight: 100 700; src: url(fonts/anuphan-latin.woff2) format("woff2"); font-display: block;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
-html, body { margin: 0; width: 100%; height: 100%; background: #0b0b16; overflow: hidden; cursor: none; }
-#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #15152A;
-  color: #F4F4FF; font-family: "Anuphan", "Noto Sans Thai", "Thonburi", sans-serif; visibility: hidden; }
-.panel { position: absolute; overflow: hidden; background: #2a2433; }
-.panel img { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 88%; will-change: transform, opacity; backface-visibility: hidden; }
-.cap { position: absolute; }
-.bar { position: relative; height: 3px; background: rgba(244,244,255,.13); }
-.bar i { position: absolute; left: 0; top: 0; width: 100%; height: 3px; transform-origin: 0 50%; transform: scaleX(0); will-change: transform, opacity; }
-.clip { overflow: hidden; }
-.ln { will-change: transform; backface-visibility: hidden; white-space: nowrap; }
-.num { font-size: 17px; font-weight: 600; letter-spacing: 3px; line-height: 26px; margin-top: 20px; }
-.th { font-size: 34px; font-weight: 600; line-height: 48px; margin-top: 2px; }
-.en { font-size: 15px; font-weight: 400; letter-spacing: 3.2px; line-height: 22px; color: rgba(244,244,255,.55); }
-.pr { margin-top: 18px; height: 72px; }
-.pc { display: inline-block; width: 96px; vertical-align: top; }
-.pc small { display: block; font-size: 16px; font-weight: 400; line-height: 22px; color: rgba(244,244,255,.6); }
-.pc b { display: block; font-size: 42px; font-weight: 600; line-height: 48px; }
-#line { position: absolute; height: 1px; background: rgba(244,244,255,.14); }
-#wordmark { position: absolute; }
-#mark { position: absolute; opacity: .9; }
-#blend { position: absolute; }
-#blend .lab { font-size: 15px; font-weight: 500; letter-spacing: 4px; line-height: 24px; color: rgba(244,244,255,.55); }
-#blend .it { display: inline-block; margin-right: 76px; white-space: nowrap; }
-#blend .it span { font-size: 34px; font-weight: 600; line-height: 64px; vertical-align: baseline; }
-#blend .it b { font-size: 42px; font-weight: 600; line-height: 64px; margin-left: 22px; vertical-align: baseline; }
-.pt #blend .it { display: block; margin: 0; }
-.pt #blend .it span { font-size: 26px; line-height: 40px; display: block; }
-.pt #blend .it b { font-size: 40px; line-height: 46px; margin: 0 0 14px; display: block; }
+html, body { margin: 0; width: 100%; height: 100%; background: #FBFBFC; overflow: hidden; cursor: none; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #FBFBFC;
+  color: #15152A; font-family: "Anuphan", "Noto Sans Thai", "Thonburi", sans-serif; visibility: hidden; }
+#wordmark, #mark, #tag, .rule, .cell { position: absolute; }
+#tag { text-align: right; white-space: nowrap; font-size: 15px; font-weight: 500; letter-spacing: 4px; line-height: 24px; color: rgba(21,21,42,.55); }
+#tag b { display: block; font-size: 24px; font-weight: 600; letter-spacing: 1px; line-height: 34px; color: #15152A; }
+.rule { background: rgba(21,21,42,.13); }
+.cell { will-change: transform, opacity; backface-visibility: hidden; }
+
+/* item card */
+.pic { position: absolute; left: 0; top: 0; width: 140px; height: 196px; overflow: hidden; background: #e9e7e4; }
+.pic img, .pic .ph { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 80%; will-change: transform; backface-visibility: hidden; }
+.pic .ph img { left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; opacity: .92; }
+.tx { position: absolute; left: 160px; top: 0; right: 0; height: 196px; }
+.bar { position: relative; height: 2px; background: rgba(21,21,42,.12); }
+.bar i { position: absolute; left: 0; top: 0; width: 100%; height: 2px; background: #15152A; transform-origin: 0 50%; transform: scaleX(0); will-change: transform, opacity; }
+.num { font-size: 13px; font-weight: 600; letter-spacing: 2.5px; line-height: 18px; margin-top: 12px; color: rgba(21,21,42,.45); }
+.th { font-size: 28px; font-weight: 600; line-height: 38px; margin-top: 2px; white-space: nowrap; }
+.th.two { line-height: 34px; margin-bottom: 4px; }
+.en { font-size: 12.5px; font-weight: 500; letter-spacing: 2.2px; line-height: 18px; color: rgba(21,21,42,.6); white-space: nowrap; }
+.ds { font-size: 14.5px; font-weight: 400; line-height: 20px; margin-top: 7px; color: rgba(21,21,42,.55); }
+.pr { position: absolute; left: 0; bottom: -4px; font-size: 48px; font-weight: 700; line-height: 52px; letter-spacing: -.5px; white-space: nowrap; }
+.pr small { font-size: 24px; font-weight: 500; margin-right: 3px; position: relative; top: -15px; }
+
+/* section title tile */
+.head { background: #15152A; color: #F4F4FF; height: 196px; }
+.head .oz { position: absolute; left: 26px; top: 22px; font-size: 13px; font-weight: 600; letter-spacing: 3.5px; line-height: 18px; color: rgba(244,244,255,.6); }
+.head .tt { position: absolute; left: 26px; bottom: 96px; font-size: 38px; font-weight: 600; line-height: 46px; white-space: nowrap; }
+.head .te { position: absolute; left: 26px; bottom: 14px; font-family: "Higed", Impact, sans-serif; font-size: 78px; height: 78px; line-height: 82px; letter-spacing: 2px; white-space: nowrap; }
+.head .from { position: absolute; right: 24px; top: 18px; font-size: 13px; font-weight: 500; letter-spacing: 1px; line-height: 18px; text-align: right; color: rgba(244,244,255,.6); }
+
+/* options tile */
+.opt { height: 196px; }
+.opt .lab { font-size: 13px; font-weight: 600; letter-spacing: 2.5px; line-height: 18px; margin-top: 12px; color: rgba(21,21,42,.45); }
+.opt .ti { font-size: 28px; font-weight: 600; line-height: 38px; margin-top: 2px; }
+.opt .ch { margin-top: 16px; white-space: nowrap; }
+.opt .ch span { display: inline-block; font-size: 21px; font-weight: 500; line-height: 44px; padding: 0 18px; margin-right: 10px; border: 1.5px solid rgba(21,21,42,.75); }
+
+/* portrait: smaller cells */
+.pt .pic { width: 110px; height: 154px; }
+.pt .tx { left: 128px; height: 154px; }
+.pt .num { margin-top: 8px; font-size: 12px; line-height: 16px; }
+.pt .th { font-size: 27px; line-height: 34px; }
+.pt .th.two { line-height: 30px; margin-bottom: 2px; }
+.pt .ds { margin-top: 4px; font-size: 14px; line-height: 18px; white-space: nowrap; }
+.pt .pr { font-size: 40px; line-height: 42px; bottom: -3px; }
+.pt .pr small { font-size: 21px; top: -12px; }
+.pt .head, .pt .opt { height: 154px; }
+.pt .head .oz { top: 14px; }
+.pt .head .tt { bottom: 74px; font-size: 32px; line-height: 38px; }
+.pt .head .te { bottom: 8px; font-size: 62px; height: 62px; line-height: 66px; }
+.pt .opt .ch { margin-top: 10px; }
+.pt .opt .ch span { font-size: 19px; line-height: 38px; padding: 0 14px; }
 </style></head>
 <body>
 <div id="stage">
-  <div id="line"></div>
-  <img id="wordmark" src="img/wordmark-white.svg" alt="Kacha Haus">
-  <img id="mark" src="img/mark-white.svg" alt="">
-  <div id="blend"></div>
+  <img id="wordmark" src="img/wordmark-navy.svg" alt="Kacha Haus">
+  <div id="tag"><b>เมนู</b>MODERN CHINESE TEA</div>
+  <img id="mark" src="img/mark-navy.svg" alt="">
 </div>
 <script src="../poster/gsap.min.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var HOLD = Math.max(2.5, +q.get('hold') || 5), STILL = q.has('still');
+  var HOLD = Math.max(2.5, +q.get('hold') || 4), STILL = q.has('still');
   var CLEAR = 60, MILK = 70;
   var TEAS = [
-    { th: 'ต้าหงเผา', en: 'DA HONG PAO', c: '#D58A6A' },
-    { th: 'คามิเลีย', en: 'CAMELLIA', c: '#E8A9A6' },
-    { th: 'มะลิ', en: 'JASMINE', c: '#BFC89F' },
-    { th: 'อูหลงข้าวหอม', en: 'RICE OOLONG', c: '#D9BC93' },
-    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', c: '#76AF97' },
-    { th: 'กาดิเนีย', en: 'GARDENIA', c: '#EFE6CC' },
-    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', c: '#F2B84B' }
+    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อูหลงหิน คั่ว' },
+    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อูหลงใบแตก' },
+    { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ' },
+    { th: 'อูหลงข้าวหอม', en: 'RICE OOLONG', d: 'อูหลงใบม้วน กลิ่นข้าวหอม' },
+    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อูหลงหิน ใบม้วน' },
+    { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย' },
+    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อูหลงหอมหมื่นลี้' }
   ];
-  var BLENDED = [ { th: 'ชาองุ่นปั่น', p: 99 }, { th: 'ชาองุ่นปั่นครีมชีส', p: 119 } ];
+  var BLENDED = [
+    { th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', d: 'ชาเขียวมะลิ องุ่นแดง บุกใส', p: 99, c: '#74507A' },
+    { th: 'ชาองุ่นปั่น', th2: 'ครีมชีส', en: 'WITH CREAM CHEESE', d: '', p: 119, c: '#A98DAE' }
+  ];
+  var SWEET = ['หวานชลบุรี', 'หวานกรุงเทพ'];
 
-  var stage = document.getElementById('stage'), line = document.getElementById('line'), blend = document.getElementById('blend');
-  var wordmark = document.getElementById('wordmark'), mark = document.getElementById('mark');
+  var stage = document.getElementById('stage');
+  var wordmark = document.getElementById('wordmark'), mark = document.getElementById('mark'), tag = document.getElementById('tag');
   function pad (n) { return (n < 10 ? '0' : '') + n; }
   function esc (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function px (el, o) { for (var k in o) el.style[k] = o[k] + 'px'; }
+  function el (cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html || ''; stage.appendChild(d); return d; }
 
-  // build
-  var items = TEAS.map(function (t, i) {
-    var p = document.createElement('div'); p.className = 'panel';
-    var im = new Image(); im.alt = ''; p.appendChild(im);
-    var c = document.createElement('div'); c.className = 'cap';
-    c.innerHTML = '<div class="bar"><i style="background:' + t.c + '"></i></div>' +
-      '<div class="clip"><div class="ln num" style="color:' + t.c + '">' + pad(i + 1) + '</div></div>' +
-      '<div class="clip"><div class="ln th">' + esc(t.th) + '</div></div>' +
-      '<div class="clip"><div class="ln en">' + esc(t.en) + '</div></div>' +
-      '<div class="clip"><div class="ln pr"><span class="pc"><small>ชาใส</small><b>' + CLEAR + '</b></span><span class="pc"><small>ชานม</small><b>' + MILK + '</b></span></div></div>';
-    stage.appendChild(p); stage.appendChild(c);
-    return { panel: p, img: im, cap: c, fill: c.querySelector('.bar i'), lines: [].slice.call(c.querySelectorAll('.ln')) };
-  });
-  blend.innerHTML = '<div class="clip"><div class="ln lab">BLENDED · 22 OZ</div></div><div class="clip"><div class="ln">' +
-    BLENDED.map(function (b) { return '<span class="it"><span>' + esc(b.th) + '</span><b>' + b.p + '</b></span>'; }).join('') + '</div></div>';
-  var blendLines = [].slice.call(blend.querySelectorAll('.ln'));
+  // build: cells[] in reading order per section; items[] = the ones that take the spotlight
+  var cells = [], items = [], pics = [];
+  function head (sec, th, en, oz) {
+    cells.push({ sec: sec, el: el('cell head', '<div class="oz">' + oz + '</div><div class="tt">' + esc(th) + '</div><div class="te">' + en + '</div>') });
+  }
+  function card (sec, n, th, en, d, price, src, tint, th2) {
+    var c = el('cell', '<div class="pic">' + (src ? '<img alt="">' : '<div class="ph" style="background:' + tint + '"><img src="img/mark-white.svg" alt=""></div>') + '</div>' +
+      '<div class="tx"><div class="bar"><i></i></div><div class="num">' + n + '</div><div class="th' + (th2 ? ' two' : '') + '">' + esc(th) + (th2 ? '<br>' + esc(th2) : '') + '</div>' +
+      '<div class="en">' + esc(en) + '</div><div class="ds">' + esc(d) + '</div><div class="pr"><small>฿</small>' + price + '</div></div>');
+    var it = { sec: sec, el: c, zoom: c.querySelector('.pic').firstChild, fill: c.querySelector('.bar i') };
+    if (src) pics.push([it.zoom, src]);
+    cells.push(it); items.push(it);
+  }
+  head(0, 'ชาใส', 'CLEAR TEA', '16 OZ');
+  TEAS.forEach(function (t, i) { card(0, pad(i + 1), t.th, t.en, t.d, CLEAR, 'img/t/c' + pad(i + 1) + '.jpg'); });
+  head(1, 'ชานม', 'MILK TEA', '16 OZ');
+  TEAS.forEach(function (t, i) { card(1, pad(i + 1), t.th, t.en, t.d, MILK, 'img/t/m' + pad(i + 1) + '.jpg'); });
+  head(2, 'ชาปั่น', 'BLENDED', '22 OZ');
+  BLENDED.forEach(function (b, i) { card(2, pad(i + 1), b.th, b.en, b.d, b.p, null, b.c, b.th2); });
+  cells.push({ sec: 2, el: el('cell opt', '<div class="bar"></div><div class="lab">SWEETNESS</div><div class="ti">ระดับความหวาน</div><div class="ch">' +
+    SWEET.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>') });
+  var rules = [el('rule'), el('rule'), el('rule')];
 
-  // layout: landscape = 7 panels in a row; portrait = 4 + 3, brand and blended drinks in the eighth cell
+  // layout
   function fit () {   // clientWidth, not innerWidth: the unscaled stage can widen the layout viewport on phones/players
     var W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, pt = H > W;
     var cw = pt ? 1080 : 1920, ch = pt ? 1920 : 1080, s = Math.min(W / cw, H / ch);
     stage.className = pt ? 'pt' : '';
     px(stage, { width: cw, height: ch });
     stage.style.transform = 'translate(' + (W - cw * s) / 2 + 'px,' + (H - ch * s) / 2 + 'px) scale(' + s + ')';
-    var pw = pt ? 270 : 1920 / 7, ph = pt ? 600 : 640, rowH = 890, pad = pt ? 24 : 28;
-    items.forEach(function (it, i) {
-      var col = pt ? i % 4 : i, row = pt ? Math.floor(i / 4) : 0, x = col * pw, y = row * rowH;
-      px(it.panel, { left: Math.floor(x), top: y, width: Math.ceil(pw) + 1, height: ph });
-      px(it.cap, { left: x + pad, top: y + ph + 26, width: pw - pad * 2 });
-    });
-    if (pt) {
-      px(wordmark, { left: 810 + pad, top: rowH + 40, height: 84 });
-      px(blend, { left: 810 + pad, top: rowH + 200, width: 270 - pad * 2 });
-      px(line, { left: pad, top: 1810, width: 1080 - pad * 2 });
-      px(mark, { left: 1080 - pad - 54, top: 1838, width: 54, height: 54 });
-    } else {
-      px(line, { left: pad, top: 906, width: 1920 - pad * 2 });
-      px(wordmark, { left: pad, top: 944, height: 92 });
-      px(blend, { left: 2 * pw + pad, top: 938, width: 4 * pw });
-      px(mark, { left: 1920 - pad - 64, top: 958, width: 64, height: 64 });
+    var n = [0, 0, 0];
+    if (pt) {   // 2 columns x 10 rows: clear 4 rows, milk 4 rows, blended 2 rows
+      var m = 48, w = 478, gx = 28, top = 150, rh = 172, sg = 22;
+      cells.forEach(function (c) {
+        var i = n[c.sec]++, col = i % 2, row = Math.floor(i / 2) + c.sec * 4;
+        px(c.el, { left: m + col * (w + gx), top: top + row * rh + c.sec * sg, width: w });
+      });
+      px(wordmark, { left: m, top: 34, height: 80 });
+      px(mark, { left: 1080 - m - 50, top: 49, width: 50, height: 50 });
+      px(tag, { left: 1080 - m - 50 - 24 - 400, top: 46, width: 400 });
+      px(rules[0], { left: m, top: 128, width: 1080 - m * 2, height: 1 });
+      px(rules[1], { left: m, top: top + 4 * rh + sg / 2 - 10, width: 1080 - m * 2, height: 1 });
+      px(rules[2], { left: m, top: top + 8 * rh + sg * 1.5 - 10, width: 1080 - m * 2, height: 1 });
+    } else {    // 5 columns x 4 rows: clear 2 columns, milk 2 columns, blended 1 column
+      var x0 = [60, 795, 1530], cwid = 330, cgap = 26, gtop = 152, pitch = 226;
+      cells.forEach(function (c) {
+        var i = n[c.sec]++, two = c.sec < 2, col = two ? i % 2 : 0, row = two ? Math.floor(i / 2) : i;
+        px(c.el, { left: x0[c.sec] + col * (cwid + cgap), top: gtop + row * pitch, width: cwid });
+      });
+      px(wordmark, { left: 60, top: 26, height: 80 });
+      px(mark, { left: 1860 - 54, top: 39, width: 54, height: 54 });
+      px(tag, { left: 1860 - 54 - 26 - 400, top: 37, width: 400 });
+      px(rules[0], { left: 60, top: 128, width: 1800, height: 1 });
+      px(rules[1], { left: 770, top: gtop, width: 1, height: 3 * pitch + 196 });
+      px(rules[2], { left: 1505, top: gtop, width: 1, height: 3 * pitch + 196 });
     }
   }
   addEventListener('resize', fit); fit();
 
   // start when every picture is in
-  var left = items.length;
-  items.forEach(function (it, i) { it.img.onload = it.img.onerror = function () { if (--left === 0) start(); }; it.img.src = 'img/panel-' + pad(i + 1) + '.jpg'; });
+  var left = pics.length;
+  pics.forEach(function (p) { p[0].onload = p[0].onerror = function () { if (--left === 0) start(); }; p[0].src = p[1]; });
 
   var cur = -1;
-  function spot (i) {   // one tea at a time: a slow push-in on its picture while its line fills, then both settle back
+  function spot (i) {   // one item at a time: a slow push-in on its picture while its line fills, then both settle back
     cur = i; var it = items[i];
     gsap.timeline()
-      .to(it.img, { scale: 1.07, duration: HOLD * 0.55, ease: 'power2.out' }, 0)
-      .to(it.img, { scale: 1, duration: HOLD * 0.6, ease: 'sine.inOut' }, HOLD * 0.72)
+      .to(it.zoom, { scale: 1.09, duration: HOLD * 0.55, ease: 'power2.out' }, 0)
+      .to(it.zoom, { scale: 1, duration: HOLD * 0.6, ease: 'sine.inOut' }, HOLD * 0.72)
       .fromTo(it.fill, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: HOLD * 0.9, ease: 'power1.out' }, 0)
       .to(it.fill, { opacity: 0, duration: 0.9, ease: 'sine.out' }, HOLD);
   }
+  function next () { spot((cur + 1) % items.length); gsap.delayedCall(HOLD, next); }   // GSAP clock, so a throttled player stays in step
   function start () {
     gsap.config({ force3D: true });
     stage.style.visibility = 'visible';
     var tl = gsap.timeline();
-    items.forEach(function (it, i) {
-      var t = 0.15 + i * 0.11;
-      tl.fromTo(it.img, { opacity: 0, y: 46, scale: 1.05 }, { opacity: 1, y: 0, scale: 1, duration: 1.7, ease: 'expo.out' }, t)
-        .fromTo(it.lines, { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.07 }, t + 0.35);
+    tl.fromTo([wordmark, tag, mark], { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'sine.out' }, 0);
+    tl.fromTo(rules, { opacity: 0 }, { opacity: 1, duration: 1.6, ease: 'sine.out' }, 0.2);
+    var n = [0, 0, 0];
+    cells.forEach(function (c) {   // rise in section by section, top to bottom
+      var i = n[c.sec]++;
+      tl.fromTo(c.el, { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0.25 + c.sec * 0.22 + i * 0.07);
     });
-    tl.fromTo([wordmark, mark, line], { opacity: 0 }, { opacity: function (i) { return i === 1 ? 0.9 : 1; }, duration: 1.2, ease: 'sine.out' }, 0.9)
-      .fromTo(blendLines, { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08 }, 1.0);
-    function next () { spot((cur + 1) % items.length); gsap.delayedCall(HOLD, next); }   // GSAP's clock, not setInterval: the two drift apart on a slow player
     if (!STILL) tl.call(next, null, 2.6);
     if (q.has('at')) setTimeout(function () { gsap.globalTimeline.time(+q.get('at')); }, 60);
   }

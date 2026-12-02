@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kacha Haus · Menu</title>
+<!-- Shop menu board: every item on one page. Design canvas 1920x1080 (landscape).
+     Seven tall panels side by side, one per tea (img/panel-01..07.jpg: tinted set + the same cup in each), names and prices under each,
+     blended drinks in the footer. A portrait screen gets a 1080x1920 arrangement (4 + 3 panels).
+     Built for a weak player: every layer is a finished image and only transform/opacity animate.
+     Motion: panels and captions rise in once, then one tea at a time gets a slow push-in while its line fills.
+     Names / prices: TEAS, BLENDED, CLEAR, MILK below (from docs/kacha-haus-project-summary.md, 2026-11-27).
+     Panel sources: digital/menu-photos/layers-tall in the main repo. The earlier one-tea-at-a-time version is cycle.html.
+     Higed closes up at small sizes, so the small text is Anuphan.
+     URL options: ?hold=5 (seconds per tea) · ?still=1 (no loop) · ?at=4 (jump the animation to that second, for screenshots) -->
+<style>
+@font-face { font-family: "Anuphan"; font-weight: 100 700; src: url(fonts/anuphan-thai.woff2) format("woff2"); font-display: block;
+  unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Anuphan"; font-weight: 100 700; src: url(fonts/anuphan-latin.woff2) format("woff2"); font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+html, body { margin: 0; width: 100%; height: 100%; background: #0b0b16; overflow: hidden; cursor: none; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #15152A;
+  color: #F4F4FF; font-family: "Anuphan", "Noto Sans Thai", "Thonburi", sans-serif; visibility: hidden; }
+.panel { position: absolute; overflow: hidden; background: #2a2433; }
+.panel img { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 88%; will-change: transform, opacity; backface-visibility: hidden; }
+.cap { position: absolute; }
+.bar { position: relative; height: 3px; background: rgba(244,244,255,.13); }
+.bar i { position: absolute; left: 0; top: 0; width: 100%; height: 3px; transform-origin: 0 50%; transform: scaleX(0); will-change: transform, opacity; }
+.clip { overflow: hidden; }
+.ln { will-change: transform; backface-visibility: hidden; white-space: nowrap; }
+.num { font-size: 17px; font-weight: 600; letter-spacing: 3px; line-height: 26px; margin-top: 20px; }
+.th { font-size: 34px; font-weight: 600; line-height: 48px; margin-top: 2px; }
+.en { font-size: 15px; font-weight: 400; letter-spacing: 3.2px; line-height: 22px; color: rgba(244,244,255,.55); }
+.pr { margin-top: 18px; height: 72px; }
+.pc { display: inline-block; width: 96px; vertical-align: top; }
+.pc small { display: block; font-size: 16px; font-weight: 400; line-height: 22px; color: rgba(244,244,255,.6); }
+.pc b { display: block; font-size: 42px; font-weight: 600; line-height: 48px; }
+#line { position: absolute; height: 1px; background: rgba(244,244,255,.14); }
+#wordmark { position: absolute; }
+#mark { position: absolute; opacity: .9; }
+#blend { position: absolute; }
+#blend .lab { font-size: 15px; font-weight: 500; letter-spacing: 4px; line-height: 24px; color: rgba(244,244,255,.55); }
+#blend .it { display: inline-block; margin-right: 76px; white-space: nowrap; }
+#blend .it span { font-size: 34px; font-weight: 600; line-height: 64px; vertical-align: baseline; }
+#blend .it b { font-size: 42px; font-weight: 600; line-height: 64px; margin-left: 22px; vertical-align: baseline; }
+.pt #blend .it { display: block; margin: 0; }
+.pt #blend .it span { font-size: 26px; line-height: 40px; display: block; }
+.pt #blend .it b { font-size: 40px; line-height: 46px; margin: 0 0 14px; display: block; }
+</style></head>
+<body>
+<div id="stage">
+  <div id="line"></div>
+  <img id="wordmark" src="img/wordmark-white.svg" alt="Kacha Haus">
+  <img id="mark" src="img/mark-white.svg" alt="">
+  <div id="blend"></div>
+</div>
+<script src="../poster/gsap.min.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var HOLD = Math.max(2.5, +q.get('hold') || 5), STILL = q.has('still');
+  var CLEAR = 60, MILK = 70;
+  var TEAS = [
+    { th: 'ต้าหงเผา', en: 'DA HONG PAO', c: '#D58A6A' },
+    { th: 'คามิเลีย', en: 'CAMELLIA', c: '#E8A9A6' },
+    { th: 'มะลิ', en: 'JASMINE', c: '#BFC89F' },
+    { th: 'อูหลงข้าวหอม', en: 'RICE OOLONG', c: '#D9BC93' },
+    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', c: '#76AF97' },
+    { th: 'กาดิเนีย', en: 'GARDENIA', c: '#EFE6CC' },
+    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', c: '#F2B84B' }
+  ];
+  var BLENDED = [ { th: 'ชาองุ่นปั่น', p: 99 }, { th: 'ชาองุ่นปั่นครีมชีส', p: 119 } ];
+
+  var stage = document.getElementById('stage'), line = document.getElementById('line'), blend = document.getElementById('blend');
+  var wordmark = document.getElementById('wordmark'), mark = document.getElementById('mark');
+  function pad (n) { return (n < 10 ? '0' : '') + n; }
+  function esc (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function px (el, o) { for (var k in o) el.style[k] = o[k] + 'px'; }
+
+  // build
+  var items = TEAS.map(function (t, i) {
+    var p = document.createElement('div'); p.className = 'panel';
+    var im = new Image(); im.alt = ''; p.appendChild(im);
+    var c = document.createElement('div'); c.className = 'cap';
+    c.innerHTML = '<div class="bar"><i style="background:' + t.c + '"></i></div>' +
+      '<div class="clip"><div class="ln num" style="color:' + t.c + '">' + pad(i + 1) + '</div></div>' +
+      '<div class="clip"><div class="ln th">' + esc(t.th) + '</div></div>' +
+      '<div class="clip"><div class="ln en">' + esc(t.en) + '</div></div>' +
+      '<div class="clip"><div class="ln pr"><span class="pc"><small>ชาใส</small><b>' + CLEAR + '</b></span><span class="pc"><small>ชานม</small><b>' + MILK + '</b></span></div></div>';
+    stage.appendChild(p); stage.appendChild(c);
+    return { panel: p, img: im, cap: c, fill: c.querySelector('.bar i'), lines: [].slice.call(c.querySelectorAll('.ln')) };
+  });
+  blend.innerHTML = '<div class="clip"><div class="ln lab">BLENDED · 22 OZ</div></div><div class="clip"><div class="ln">' +
+    BLENDED.map(function (b) { return '<span class="it"><span>' + esc(b.th) + '</span><b>' + b.p + '</b></span>'; }).join('') + '</div></div>';
+  var blendLines = [].slice.call(blend.querySelectorAll('.ln'));
+
+  // layout: landscape = 7 panels in a row; portrait = 4 + 3, brand and blended drinks in the eighth cell
+  function fit () {   // clientWidth, not innerWidth: the unscaled stage can widen the layout viewport on phones/players
+    var W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, pt = H > W;
+    var cw = pt ? 1080 : 1920, ch = pt ? 1920 : 1080, s = Math.min(W / cw, H / ch);
+    stage.className = pt ? 'pt' : '';
+    px(stage, { width: cw, height: ch });
+    stage.style.transform = 'translate(' + (W - cw * s) / 2 + 'px,' + (H - ch * s) / 2 + 'px) scale(' + s + ')';
+    var pw = pt ? 270 : 1920 / 7, ph = pt ? 600 : 640, rowH = 890, pad = pt ? 24 : 28;
+    items.forEach(function (it, i) {
+      var col = pt ? i % 4 : i, row = pt ? Math.floor(i / 4) : 0, x = col * pw, y = row * rowH;
+      px(it.panel, { left: Math.floor(x), top: y, width: Math.ceil(pw) + 1, height: ph });
+      px(it.cap, { left: x + pad, top: y + ph + 26, width: pw - pad * 2 });
+    });
+    if (pt) {
+      px(wordmark, { left: 810 + pad, top: rowH + 40, height: 84 });
+      px(blend, { left: 810 + pad, top: rowH + 200, width: 270 - pad * 2 });
+      px(line, { left: pad, top: 1810, width: 1080 - pad * 2 });
+      px(mark, { left: 1080 - pad - 54, top: 1838, width: 54, height: 54 });
+    } else {
+      px(line, { left: pad, top: 906, width: 1920 - pad * 2 });
+      px(wordmark, { left: pad, top: 944, height: 92 });
+      px(blend, { left: 2 * pw + pad, top: 938, width: 4 * pw });
+      px(mark, { left: 1920 - pad - 64, top: 958, width: 64, height: 64 });
+    }
+  }
+  addEventListener('resize', fit); fit();
+
+  // start when every picture is in
+  var left = items.length;
+  items.forEach(function (it, i) { it.img.onload = it.img.onerror = function () { if (--left === 0) start(); }; it.img.src = 'img/panel-' + pad(i + 1) + '.jpg'; });
+
+  var cur = -1;
+  function spot (i) {   // one tea at a time: a slow push-in on its picture while its line fills, then both settle back
+    cur = i; var it = items[i];
+    gsap.timeline()
+      .to(it.img, { scale: 1.07, duration: HOLD * 0.55, ease: 'power2.out' }, 0)
+      .to(it.img, { scale: 1, duration: HOLD * 0.6, ease: 'sine.inOut' }, HOLD * 0.72)
+      .fromTo(it.fill, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: HOLD * 0.9, ease: 'power1.out' }, 0)
+      .to(it.fill, { opacity: 0, duration: 0.9, ease: 'sine.out' }, HOLD);
+  }
+  function start () {
+    gsap.config({ force3D: true });
+    stage.style.visibility = 'visible';
+    var tl = gsap.timeline();
+    items.forEach(function (it, i) {
+      var t = 0.15 + i * 0.11;
+      tl.fromTo(it.img, { opacity: 0, y: 46, scale: 1.05 }, { opacity: 1, y: 0, scale: 1, duration: 1.7, ease: 'expo.out' }, t)
+        .fromTo(it.lines, { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.07 }, t + 0.35);
+    });
+    tl.fromTo([wordmark, mark, line], { opacity: 0 }, { opacity: function (i) { return i === 1 ? 0.9 : 1; }, duration: 1.2, ease: 'sine.out' }, 0.9)
+      .fromTo(blendLines, { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08 }, 1.0);
+    function next () { spot((cur + 1) % items.length); gsap.delayedCall(HOLD, next); }   // GSAP's clock, not setInterval: the two drift apart on a slow player
+    if (!STILL) tl.call(next, null, 2.6);
+    if (q.has('at')) setTimeout(function () { gsap.globalTimeline.time(+q.get('at')); }, 60);
+  }
+})();
+</script>
+</body></html>
