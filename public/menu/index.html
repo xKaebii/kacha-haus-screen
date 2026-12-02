@@ -19,15 +19,15 @@
      Design canvas 1920x1080 (landscape); a portrait screen gets a 1080x1920 arrangement of the same blocks.
      Built for a weak player: rounded corners are baked into the JPGs (white corners on the white board), the cup is one small
      PNG shared by every card, and only transform/opacity animate. No CSS clipping, no filters.
-     Motion: blocks rise in once; the ingredients beside each cup drift gently all the time; the rows of the price lists
-     light up one drink at a time. The cups themselves stay still (owner, 2026-12-02).
+     Motion: blocks rise in once; the ingredients beside each cup drift gently all the time. Nothing else moves:
+     the cups stay still and no row of the price lists is highlighted (owner, 2026-12-02).
      Names / prices: TEAS, GRAPE, BLENDED, CLEAR, MILK, SWEET below (from docs/kacha-haus-project-summary.md, 2026-11-27).
      Pictures: img/b/hero.jpg, img/b/strip.jpg, img/b/bh-01..08.jpg (half cards), img/cup-s2.png, img/b/grape-solo.png,
      img/b/el-0N-a/b/c.png (floating ingredients, three per drink).
      Prompts: docs/higgsfield-menu-photos.md v27 in the main repo. The frappe card uses the shop's own picture of the 22 oz grape cup,
      cut out (img/b/grape-solo.png). Spelling: อู่หลง, with mai ek (owner, 2026-12-02).
-     Earlier versions: orange.html (orange italic prices and pill labels, bold names), stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
-     URL options: ?hold=4 (seconds per drink) · ?still=1 (no loop) · ?calm=1 (ingredients do not drift, for a player that struggles)
+     Earlier versions: orange.html (orange italic prices and pill labels, bold names, list rows lit in turn), stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
+     URL options: ?calm=1 (ingredients do not drift, for a player that struggles)
      · ?at=7 (jump the animation to that second, for screenshots) -->
 <style>
 @font-face { font-family: "Anuphan"; font-weight: 100 700; src: url(fonts/anuphan-thai.woff2) format("woff2"); font-display: block;
@@ -72,7 +72,6 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 .sec .lb u { right: 92px; }
 .sec .lb i { right: 8px; }
 .row { position: relative; height: 80px; white-space: nowrap; will-change: transform, opacity; backface-visibility: hidden; }
-.row .hl { position: absolute; left: -14px; right: -6px; top: 5px; bottom: 5px; border-radius: 12px; background: rgba(242,89,13,.12); opacity: 0; will-change: opacity; }
 .row span { position: absolute; }
 .row .t { left: 0; top: 11px; font-size: 28px; font-weight: 500; line-height: 36px; }
 .row .t em { display: inline-block; vertical-align: 5px; margin-left: 10px; padding: 0 6px; height: 19px; border-radius: 4px; background: #FF6A1A; color: #fff;
@@ -103,7 +102,7 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var HOLD = Math.max(2.5, +q.get('hold') || 4), STILL = q.has('still'), CALM = q.has('calm');
+  var CALM = q.has('calm');
   var CLEAR = 60, MILK = 70;
   // fl = ingredients floating beside the cup: [file letter, left, top, width, in front of the cup (1) or behind it (0)], px inside the 317-wide card
   var TEAS = [   // rec: 1 = "แนะนำ" badge on the card · ink: w = white text on the banner, k = dark · fs = name size if long
@@ -150,7 +149,7 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   function labels (a, p) { return '<div class="lb">' + (a ? '<u>' + a + '</u>' : '') + (p ? '<i>' + p + '</i>' : '') + '</div>'; }
   function list (id, th, note, body) { return el('sec', '<div class="hd"><b>' + th + '</b><span>' + note + '</span></div><div class="ln"></div>' + body, id); }
   function row (name, desc, a, p, rec) {
-    return '<div class="row"><div class="hl"></div><span class="t">' + esc(name) + (rec ? '<em>แนะนำ</em>' : '') + '</span><span class="d">' + esc(desc) + '</span>' + (a ? '<span class="a">' + a + '</span>' : '') + (p ? '<span class="p">' + p + '</span>' : '') + '</div>';
+    return '<div class="row"><span class="t">' + esc(name) + (rec ? '<em>แนะนำ</em>' : '') + '</span><span class="d">' + esc(desc) + '</span>' + (a ? '<span class="a">' + a + '</span>' : '') + (p ? '<span class="p">' + p + '</span>' : '') + '</div>';
   }
   var HALF = Math.ceil(TEAS.length / 2);
   function teaCol (from, to) { return '<div class="col">' + labels('ชาใส', 'ชานม') + '<div class="rows">' + TEAS.slice(from, to).map(function (t) { return row(t.th, t.d, CLEAR, MILK, t.rec); }).join('') + '</div></div>'; }
@@ -161,10 +160,6 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   var foot = el('', '<span>* ราคาเป็นบาท · ชาใส / ชานม แก้วกระดาษ 16 oz · ชาปั่น แก้ว 22 oz</span><span>* ชาใส / ชานม เลือกระดับความหวานได้: ' + SWEET.join(' / ') + '</span><span>* รูปใช้ประกอบเท่านั้น</span>', 'foot');
   function rowsOf (x) { return [].slice.call(x.querySelectorAll('.row')); }
   var rT = rowsOf(teas), rB = rowsOf(blend), rS = [].slice.call(sweet.querySelectorAll('.opts span'));
-  function hl (r) { return r.querySelector('.hl'); }
-  // spotlight order: seven teas (the tea's row), then the grape frappe (both blended rows)
-  var items = TEAS.map(function (t, i) { return { hl: [hl(rT[i])] }; });
-  items.push({ hl: rB.map(hl) });
   function cols (w, gap) { [0, 1].forEach(function (k) { px(tcol[k], { left: k * (w + gap), width: w }); }); }
 
   // layout
@@ -201,14 +196,6 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   function one () { if (--left <= 0 && !started) { started = true; start(); } }
   pics.forEach(function (im) { if (im.complete && im.naturalWidth) one(); else im.onload = im.onerror = one; });
 
-  var cur = -1;
-  function spot (i) {   // one drink at a time: its row in the lists lights up, then fades (the cups do not move)
-    cur = i; var it = items[i];
-    gsap.timeline()
-      .to(it.hl, { opacity: 1, duration: 0.9, ease: 'sine.out' }, 0)
-      .to(it.hl, { opacity: 0, duration: 1.1, ease: 'sine.inOut' }, HOLD - 0.2);
-  }
-  function next () { spot((cur + 1) % items.length); gsap.delayedCall(HOLD, next); }   // GSAP clock, so a throttled player stays in step
   function drift () {   // ingredients hover beside the cups: a few px up and down and a small turn, slow sine, each on its own beat
     var k = 0;
     cards.forEach(function (c) {
@@ -230,7 +217,6 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     tl.fromTo([teas, blend, sweet, foot], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'sine.out', stagger: 0.12 }, 0.8);
     rT.concat(rB, rS).forEach(function (r, i) { tl.fromTo(r, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out' }, 0.95 + i * 0.06); });
     if (!CALM) drift();
-    if (!STILL) tl.call(next, null, 3);
     if (q.has('at')) setTimeout(function () { gsap.globalTimeline.time(+q.get('at')); }, 60);
   }
 })();
