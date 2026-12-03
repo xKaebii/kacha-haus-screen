@@ -6,10 +6,11 @@
 <!-- Shop menu board, every item on one page. Layout follows the reference board the owner picked on 2026-12-02
      (refs/menu-board/ref-2026-12-02-auntie-jenny.jpg in the main repo), part by part:
      · top left: rounded group picture (a painted landscape with three cups standing in it); below it a tall painted strip
-     · top right: title + two rows of four cards. A card = the top half of a picture card (rounded top corners, square cut bottom)
-       with the name on it, a cut-out cup standing in front of it and reaching below the cut, two or three cut-out ingredients
-       floating beside the cup, and the prices under the cut on the left. The two recommended teas carry a "แนะนำ" badge
-       (rec: 1 in TEAS); the other cards have nothing in the corner (owner, 2026-12-02: no stamps)
+     · top right: title + two rows of four cards. A card = one full rounded tile in the tea's colour (design "D", owner 2026-12-03:
+       "ลองแบบ D"): a giant English word in a lighter tone of the same colour sits behind the cup (baked into the tile JPG), the cut-out
+       cup stands on the right with its shadow, three cut-out ingredients sit in front of / behind the cup and poke over the tile edge
+       (fl in TEAS: [file letter, left, top, width, 1 = in front of the cup / 0 = behind]); name, English name, badge and prices are
+       white text on the left. The two recommended teas carry a "แนะนำ" badge (rec: 1 in TEAS); nothing else in the corners
      · bottom: one price list for all seven teas, set in two columns (name, a dark price column and an orange price column);
        the blended drinks and the sweetness levels are separate blocks on the right (owner, 2026-12-02: do not split the teas by kind)
      · a hairline and a footnote line at the very bottom, with the small wordmark tucked into the corner
@@ -19,17 +20,20 @@
      Design canvas 1920x1080 (landscape); a portrait screen gets a 1080x1920 arrangement of the same blocks.
      Built for a weak player: rounded corners are baked into the JPGs (white corners on the white board), the cup is one small
      PNG shared by every card, and only transform/opacity animate. No CSS clipping, no filters.
-     Artwork (owner, 2026-12-03: "card backgrounds new, make them art; the big picture all new; cups pasted separately so they can be animated"):
-     every background is a painting (gouache / mineral pigments, modern gongbi), one colour ground per tea. The big picture is a painted
-     landscape WITHOUT cups; its three cups and their shadows are separate <img> in #hero (HERO below), so they can be animated on their own.
-     Motion: blocks rise in once, the three hero cups rise in one after another; the ingredients beside each cup drift gently all the time.
+     Artwork: the big picture and the strip are still the paintings of the version before (gouache / modern gongbi) — the owner wants
+     them redone as studio-photo style 3 or 6 but has not picked one. The big picture has NO cups in it; its three cups and their
+     shadows are separate <img> in #hero (HERO below). Card tiles are flat colour + type, drawn in code and baked to JPG
+     (main repo: digital/menu-photos/layers-board/tiles-d.html). Ingredients: Nano Banana Pro photographs, background removed,
+     a soft shadow baked into each PNG (owner, 2026-12-03: "Gen element รอบแก้วใหม่ยกเซ็ตเลยด้วย nano banana").
+     Motion: blocks rise in once, the three hero cups rise in one after another, each card's ingredients fade in a beat after the card;
+     then the ingredients drift gently all the time (front ones a little more than back ones, for depth).
      Nothing else moves: after the entrance the cups stay still and no row of the price lists is highlighted (owner, 2026-12-02).
      Names / prices: TEAS, GRAPE, BLENDED, CLEAR, MILK, SWEET below (from docs/kacha-haus-project-summary.md, 2026-11-27).
-     Pictures: img/b/hero-art.jpg (no cups), img/b/shadow.png, img/b/strip-art.jpg, img/b/ah-01..08.jpg (half cards), img/cup-s2.png,
-     img/b/grape-solo.png, img/b/el-0N-a/b/c.png (floating ingredients, three per drink).
-     Prompts: docs/higgsfield-menu-photos.md v28 (paintings) and v27 (cup, ingredients) in the main repo. The frappe card uses the shop's own picture of the 22 oz grape cup,
-     cut out (img/b/grape-solo.png). Spelling: อู่หลง, with mai ek (owner, 2026-12-02).
-     Earlier versions: photo.html (photo backgrounds, the three cups baked into the group photo), orange.html (orange italic prices and pill labels, bold names, list rows lit in turn), stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
+     Pictures: img/b/hero-art.jpg (no cups), img/b/shadow.png, img/b/strip-art.jpg, img/b/d-01..08.jpg (card tiles), img/cup-s2.png,
+     img/b/grape-solo.png, img/b/e2-0N-a/b/c.png (ingredients with baked shadow, three per drink).
+     Prompts and method: docs/higgsfield-menu-photos.md v31 (tiles, ingredients), v28 (paintings), v27 (cup) in the main repo. The frappe card
+     uses the shop's own picture of the 22 oz grape cup, cut out (img/b/grape-solo.png). Spelling: อู่หลง, with mai ek (owner, 2026-12-02).
+     Earlier versions: paint.html (half-cut picture cards with painted backgrounds), photo.html (photo backgrounds, the three cups baked into the group photo), orange.html (orange italic prices and pill labels, bold names, list rows lit in turn), stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
      URL options: ?calm=1 (ingredients do not drift, for a player that struggles)
      · ?at=7 (jump the animation to that second, for screenshots) -->
 <style>
@@ -47,23 +51,22 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 #title b { font-size: 31px; font-weight: 700; line-height: 44px; }
 #title span { position: absolute; right: 0; bottom: 8px; font-size: 15px; font-weight: 500; color: rgba(27,27,43,.55); }
 
-/* cards: top half of a picture card with the Thai name on it; under the cut the English name and one row of prices in dark ink;
-   the cup stands in front and reaches below the cut, ingredients float beside it */
-.card { width: 317px; height: 194px; }
-.card .bn { position: absolute; left: 0; top: 0; width: 317px; height: 96px; }
-.card .obj { position: absolute; }
-.card .cup { left: 184px; top: 36px; width: 93px; height: 156px; }
-.card .solo { left: 188px; top: 13px; width: 86px; height: 179px; }
-.card .fl { position: absolute; will-change: transform; backface-visibility: hidden; }
-.card .nm { position: absolute; left: 16px; top: 14px; font-size: 30px; font-weight: 500; line-height: 38px; white-space: nowrap; }
-.card .w { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 0 10px rgba(0,0,0,.25); }
-.card .k { color: #1B1B2B; text-shadow: 0 0 8px rgba(255,255,255,.55); }
-.card .en { position: absolute; left: 15px; top: 105px; font-size: 13px; font-weight: 600; letter-spacing: 1.5px; line-height: 18px; white-space: nowrap; color: rgba(27,27,43,.82); }
-.card .pr { position: absolute; left: 14px; top: 131px; font-size: 22px; font-weight: 500; line-height: 30px; white-space: nowrap; color: #1B1B2B; }
+/* cards: a full tile in the tea's colour with its English name set huge behind the cup (the tile, the giant word and the round corners are one
+   baked picture, img/b/d-0N.jpg). On top, as separate layers: ingredients behind the cup, the cup's shadow, the cup, ingredients in front.
+   Some ingredients reach over the edge of the tile. Their soft shadows are baked into the PNGs, so nothing here needs a filter. */
+.card { width: 317px; height: 194px; color: #fff; }
+.card .bn { position: absolute; left: 0; top: 0; width: 317px; height: 194px; }
+.card .obj, .card .sh { position: absolute; }
+.card .cup { left: 196px; top: 26px; width: 88px; height: 147.5px; }
+.card .solo { left: 200px; top: 14px; width: 80px; height: 166.5px; }
+.card .fl { position: absolute; will-change: transform, opacity; backface-visibility: hidden; }
+.card .nm { position: absolute; left: 18px; top: 13px; font-size: 30px; font-weight: 500; line-height: 38px; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.22); }
+.card .en { position: absolute; left: 19px; top: 56px; font-size: 13px; font-weight: 600; letter-spacing: 1.6px; line-height: 18px; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.22); }
+.card .pr { position: absolute; left: 18px; top: 148px; font-size: 23px; font-weight: 500; line-height: 30px; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.22); }
 .card .pr span { margin-right: 12px; }
-.card .pr small { font-size: 12.5px; font-weight: 500; margin-right: 4px; color: rgba(27,27,43,.6); }
-.card .rec { position: absolute; right: -7px; top: -11px; height: 30px; padding: 0 13px; border-radius: 15px; background: #FF6A1A; color: #fff;
-  font-size: 16px; font-weight: 700; line-height: 30px; white-space: nowrap; }
+.card .pr small { font-size: 12.5px; font-weight: 500; margin-right: 4px; color: rgba(255,255,255,.82); }
+.card .rec { position: absolute; left: 18px; top: 84px; height: 24px; padding: 0 11px; border-radius: 12px; background: #FF6A1A; color: #fff;
+  font-size: 13.5px; font-weight: 700; line-height: 24px; white-space: nowrap; }
 
 /* price lists: bold heading with a small note at the right, a hairline, small column labels, then rows in dark ink (two price columns, same colour) */
 .sec .hd { position: relative; height: 50px; white-space: nowrap; }
@@ -108,17 +111,18 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   var q = new URLSearchParams(location.search);
   var CALM = q.has('calm');
   var CLEAR = 60, MILK = 70;
-  // fl = ingredients floating beside the cup: [file letter, left, top, width, in front of the cup (1) or behind it (0)], px inside the 317-wide card
-  var TEAS = [   // rec: 1 = "แนะนำ" badge on the card · ink: w = white text on the banner, k = dark · fs = name size if long
-    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อู่หลงหิน คั่ว', rec: 1, ink: 'w', fl: [['b', 262, 84, 54, 0], ['a', 156, 144, 54, 1], ['c', 166, 62, 15, 0]] },
-    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อู่หลงใบแตก', ink: 'w', fl: [['b', 258, 92, 56, 0], ['a', 154, 140, 54, 1], ['c', 158, 70, 34, 0]] },
-    { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', rec: 1, ink: 'w', fl: [['b', 262, 88, 50, 0], ['a', 158, 140, 50, 1], ['c', 154, 60, 38, 0]] },
-    { th: 'อู่หลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', ink: 'k', fs: 25, fl: [['c', 262, 86, 52, 0], ['a', 152, 150, 60, 1], ['b', 160, 66, 30, 0]] },
-    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อู่หลงหิน ใบม้วน', ink: 'w', fl: [['a', 258, 90, 58, 0], ['b', 156, 146, 52, 1], ['c', 154, 68, 38, 0]] },
-    { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย', ink: 'k', fl: [['c', 256, 90, 60, 0], ['a', 156, 140, 54, 1], ['b', 160, 58, 30, 0]] },
-    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อู่หลงหอมหมื่นลี้', ink: 'w', fl: [['c', 262, 92, 52, 0], ['a', 152, 144, 58, 1], ['b', 156, 68, 36, 0]] }
+  // fl = ingredients around the cup: [file letter, left, top, width, in front of the cup (1) or behind it (0)], px inside the 317x194 card.
+  // The pictures (img/b/e2-0N-a/b/c.png) carry their own soft shadow and some reach past the edge of the card.
+  var TEAS = [   // rec: 1 = "แนะนำ" badge on the card · fs = name size if long
+    { th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อู่หลงหิน คั่ว', rec: 1, fl: [['a', 244, 108, 92, 1], ['b', 136, 112, 62, 1], ['c', 166, 6, 28, 0]] },
+    { th: 'คามิเลีย', en: 'CAMELLIA', d: 'อู่หลงใบแตก', fl: [['a', 256, -26, 88, 1], ['b', 232, 126, 84, 1], ['c', 146, 92, 46, 0]] },
+    { th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', rec: 1, fl: [['a', 246, 106, 88, 1], ['b', 140, 102, 60, 1], ['c', 158, 8, 44, 0]] },
+    { th: 'อู่หลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', fs: 25, fl: [['a', 258, -22, 84, 1], ['b', 250, 124, 70, 1], ['c', 138, 100, 60, 0]] },
+    { th: 'ทิกวนอิม', en: 'TIEGUANYIN', d: 'อู่หลงหิน ใบม้วน', fl: [['a', 240, 112, 94, 1], ['b', 142, 122, 52, 1], ['c', 160, 4, 38, 0]] },
+    { th: 'กาดิเนีย', en: 'GARDENIA', d: 'ชาเขียวกาดิเนีย', fl: [['a', 252, -28, 92, 1], ['c', 232, 122, 88, 1], ['b', 140, 96, 54, 0]] },
+    { th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อู่หลงหอมหมื่นลี้', fl: [['a', 242, 100, 92, 1], ['b', 138, 124, 56, 1], ['c', 158, 10, 44, 0]] }
   ];
-  var GRAPE = { th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', ink: 'w', fl: [['b', 268, 92, 46, 0], ['a', 258, 150, 42, 1], ['c', 166, 166, 24, 1]] };   // eighth card: the shop's 22 oz grape cup, cut out
+  var GRAPE = { th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', ens: 12, fl: [['b', 258, -24, 84, 0], ['a', 244, 118, 80, 1], ['c', 166, 128, 40, 1]] };   // eighth card: the shop's 22 oz grape cup, cut out
   var BLENDED = [
     { th: 'ชาองุ่นปั่น', d: 'องุ่นแดง บุกใส', p: 99 },
     { th: 'ชาองุ่นปั่นครีมชีส', d: 'ท็อปครีมชีสโฟม', p: 119 }
@@ -149,14 +153,17 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 
   // cards: seven teas + the grape frappe
   function card (i, t, obj, l1, p1, l2, p2) {
-    var n = pad(i + 1), back = '', front = '';
+    var n = pad(i + 1), back = '', front = '', solo = obj !== 'cup';
     (t.fl || []).forEach(function (f) {
-      var h = '<img class="fl" src="img/b/el-' + n + '-' + f[0] + '.png" style="left:' + f[1] + 'px;top:' + f[2] + 'px;width:' + f[3] + 'px" alt="">';
+      var h = '<img class="fl" data-z="' + f[4] + '" src="img/b/e2-' + n + '-' + f[0] + '.png" style="left:' + f[1] + 'px;top:' + f[2] + 'px;width:' + f[3] + 'px" alt="">';
       if (f[4]) front += h; else back += h;
     });
-    var d = el('card', '<img class="bn" src="img/b/ah-' + n + '.jpg" alt="">' +
-      '<div class="' + t.ink + '"><div class="nm"' + (t.fs ? ' style="font-size:' + t.fs + 'px"' : '') + '>' + esc(t.th) + '</div></div><div class="en">' + esc(t.en) + '</div>' +
-      back + '<img class="obj ' + (obj === 'cup' ? 'cup" src="img/cup-s2.png"' : 'solo" src="img/b/grape-solo.png"') + ' alt="">' + front +
+    // the cup's shadow: img/b/shadow.png is cut for a cup 830 units wide (see compose-board.sh), placed from the cup's left edge and base
+    var cw = solo ? 80 : 88, cl = solo ? 200 : 196, base = solo ? 180.5 : 173.5, k = cw / 830;
+    var sh = '<img class="sh" src="img/b/shadow.png" style="left:' + (cl - 283.9 * k) + 'px;top:' + (base - 181.4 * k) + 'px;width:' + (1485.3 * k) + 'px;height:' + (283.9 * k) + 'px" alt="">';
+    var d = el('card', '<img class="bn" src="img/b/d-' + n + '.jpg" alt="">' +
+      '<div class="nm"' + (t.fs ? ' style="font-size:' + t.fs + 'px"' : '') + '>' + esc(t.th) + '</div><div class="en"' + (t.ens ? ' style="font-size:' + t.ens + 'px;letter-spacing:.7px"' : '') + '>' + esc(t.en) + '</div>' +
+      back + sh + '<img class="obj ' + (solo ? 'solo" src="img/b/grape-solo.png"' : 'cup" src="img/cup-s2.png"') + ' alt="">' + front +
       (t.rec ? '<div class="rec">แนะนำ</div>' : '') +
       '<div class="pr"><span><small>' + l1 + '</small>' + p1 + '</span><span><small>' + l2 + '</small>' + p2 + '</span></div>');
     return { el: d, fl: [].slice.call(d.querySelectorAll('.fl')) };
@@ -215,11 +222,12 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   function one () { if (--left <= 0 && !started) { started = true; start(); } }
   pics.forEach(function (im) { if (im.complete && im.naturalWidth) one(); else im.onload = im.onerror = one; });
 
-  function drift () {   // ingredients hover beside the cups: a few px up and down and a small turn, slow sine, each on its own beat
+  function drift () {   // ingredients hover around the cups, slow sine, each on its own beat; the ones in front move more than the ones behind (depth)
     var k = 0;
     cards.forEach(function (c) {
       c.fl.forEach(function (f) {
-        var up = 3.5 + (k * 7 % 5) * 0.6, turn = (k % 2 ? 1 : -1) * (2 + (k * 3 % 4) * 0.7), dur = 2.6 + (k * 5 % 7) * 0.22;
+        var z = f.getAttribute('data-z') === '1' ? 1.3 : 0.7;
+        var up = (3 + (k * 7 % 5) * 0.6) * z, turn = (k % 2 ? 1 : -1) * (1.6 + (k * 3 % 4) * 0.6) * z, dur = 2.8 + (k * 5 % 7) * 0.24;
         gsap.fromTo(f, { y: up, rotation: -turn }, { y: -up, rotation: turn, duration: dur, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -(k * 0.83 % dur) });
         k++;
       });
@@ -236,7 +244,10 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     });
     tl.fromTo(strip, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.6, ease: 'expo.out' }, 0.5);
     tl.fromTo([title, wordmark], { opacity: 0 }, { opacity: 1, duration: 1.3, ease: 'sine.out' }, 0.15);
-    cards.forEach(function (c, i) { tl.fromTo(c.el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0.25 + i * 0.07); });
+    cards.forEach(function (c, i) {
+      tl.fromTo(c.el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0.25 + i * 0.07);
+      c.fl.forEach(function (f, j) { tl.fromTo(f, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'expo.out' }, 0.7 + i * 0.07 + j * 0.1); });   // the pieces settle in after their card
+    });
     tl.fromTo([teas, blend, sweet, foot], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'sine.out', stagger: 0.12 }, 0.8);
     rT.concat(rB, rS).forEach(function (r, i) { tl.fromTo(r, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out' }, 0.95 + i * 0.06); });
     if (!CALM) drift();
