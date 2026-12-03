@@ -5,7 +5,7 @@
 <title>Kacha Haus · Menu</title>
 <!-- Shop menu board, every item on one page. Layout follows the reference board the owner picked on 2026-12-02
      (refs/menu-board/ref-2026-12-02-auntie-jenny.jpg in the main repo), part by part:
-     · top left: rounded group picture (a two-colour studio set, three cups standing on its steps); below it a tall strip of the same set
+     · top left: rounded group picture (a two-colour tennis court, three cups standing on it); below it a tall strip from the same court
      · top right: title + two rows of four cards. A card = one full rounded tile in the tea's colour (design "D", owner 2026-12-03:
        "ลองแบบ D"): a giant English word in a lighter tone of the same colour sits behind the cup (baked into the tile JPG), the cut-out
        cup stands on the right with its shadow, three cut-out ingredients sit in front of / behind the cup and poke over the tile edge
@@ -20,23 +20,25 @@
      Design canvas 1920x1080 (landscape); a portrait screen gets a 1080x1920 arrangement of the same blocks.
      Built for a weak player: rounded corners are baked into the JPGs (white corners on the white board), the cup is one small
      PNG shared by every card, and only transform/opacity animate. No CSS clipping, no filters.
-     Artwork: the big picture and the strip are studio-photo sets in the shop's two colours, periwinkle-indigo and pale lilac-white
-     (owner, 2026-12-03: two-colour contrast style, the shop's own colours, "copy theirs" = the reference campaign's system of one
-     theme + two colours + hard sunlight). Theme: "Haus" = the tea house - a round moon-gate doorway with front steps (big picture)
-     and a steep stair up to an arched door (strip). Nano Banana Pro, generated at the slots' ratios (1:1 and 9:16, then trimmed).
+     Artwork: the big picture and the strip copy the concept of the reference campaign the owner picked (owner, 2026-12-03:
+     "take the concept from theirs, copy it"): a tennis court in two colours, periwinkle-purple x lime green, hard low sun.
+     Big picture = low-angle court with the net, a lime line and two balls; strip = a lime racket leaning on the purple wall.
+     Our own generated pictures (Nano Banana Pro, at the slots' ratios), no brand, no people. The cups' long cast shadows are
+     baked into the big picture (they match the balls' shadows), so if a hero cup is moved the picture must be rebuilt
+     (main repo: digital/menu-photos/layers-board/court-hero-build.html).
      The big picture has NO cups in it; its three cups and their shadows are separate <img> in #hero (HERO below) and stand on the
-     steps of the set. Card tiles are flat colour + type, drawn in code and baked to JPG
+     court. Card tiles are flat colour + type, drawn in code and baked to JPG
      (main repo: digital/menu-photos/layers-board/tiles-d.html). Ingredients: Nano Banana Pro photographs, background removed,
      a soft shadow baked into each PNG (owner, 2026-12-03: "Gen element รอบแก้วใหม่ยกเซ็ตเลยด้วย nano banana").
      Motion: blocks rise in once, the three hero cups rise in one after another, each card's ingredients fade in a beat after the card;
      then the ingredients drift gently all the time (front ones a little more than back ones, for depth).
      Nothing else moves: after the entrance the cups stay still and no row of the price lists is highlighted (owner, 2026-12-02).
      Names / prices: TEAS, GRAPE, BLENDED, CLEAR, MILK, SWEET below (from docs/kacha-haus-project-summary.md, 2026-11-27).
-     Pictures: img/b/hero-haus.jpg (no cups), img/b/shadow.png, img/b/strip-haus.jpg, img/b/d-01..08.jpg (card tiles), img/cup-s2.png,
+     Pictures: img/b/hero-court.jpg (no cups), img/b/shadow.png, img/b/strip-court.jpg, img/b/d-01..08.jpg (card tiles), img/cup-s2.png,
      img/b/grape-solo.png, img/b/e2-0N-a/b/c.png (ingredients with baked shadow, three per drink).
-     Prompts and method: docs/higgsfield-menu-photos.md v32 (big picture, strip), v31 (tiles, ingredients), v27 (cup) in the main repo. The frappe card
+     Prompts and method: docs/higgsfield-menu-photos.md v33 (big picture, strip), v31 (tiles, ingredients), v27 (cup) in the main repo. The frappe card
      uses the shop's own picture of the 22 oz grape cup, cut out (img/b/grape-solo.png). Spelling: อู่หลง, with mai ek (owner, 2026-12-02).
-     Earlier versions: paint.html (half-cut picture cards with painted backgrounds; painted big picture and strip, img/b/hero-art.jpg, strip-art.jpg), photo.html (photo backgrounds, the three cups baked into the group photo), orange.html (orange italic prices and pill labels, bold names, list rows lit in turn), stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
+     Earlier versions: haus.html (big picture and strip as a periwinkle x lilac-white "tea house" set), paint.html (half-cut picture cards with painted backgrounds; painted big picture and strip, img/b/hero-art.jpg, strip-art.jpg), photo.html (photo backgrounds, the three cups baked into the group photo), orange.html (orange italic prices and pill labels, bold names, list rows lit in turn), stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
      URL options: ?calm=1 (ingredients do not drift, for a player that struggles)
      · ?at=7 (jump the animation to that second, for screenshots) -->
 <style>
@@ -93,6 +95,7 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 #sweet .opts { padding-top: 20px; white-space: nowrap; }
 #sweet .opts span { display: inline-block; height: 48px; padding: 0 24px; margin-right: 14px; border-radius: 25.5px; border: 1.5px solid rgba(27,27,43,.7); font-size: 23px; font-weight: 500; line-height: 48px;
   will-change: transform, opacity; backface-visibility: hidden; }
+#sweet .opts small { margin-left: 9px; font-size: 16px; font-weight: 400; color: rgba(27,27,43,.6); }
 #foot { height: 44px; border-top: 1.5px solid rgba(27,27,43,.55); font-size: 15px; font-weight: 500; line-height: 44px; white-space: nowrap; color: rgba(27,27,43,.62); }
 #foot span { margin-right: 44px; }
 
@@ -103,8 +106,8 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 </style></head>
 <body>
 <div id="stage">
-  <div id="hero"><img class="bg" src="img/b/hero-haus.jpg" alt=""></div>
-  <div id="strip"><img src="img/b/strip-haus.jpg" alt=""></div>
+  <div id="hero"><img class="bg" src="img/b/hero-court.jpg" alt=""></div>
+  <div id="strip"><img src="img/b/strip-court.jpg" alt=""></div>
   <div id="title"><b>ชาจีน 7 ชนิด</b><span>เลือกเป็นชาใสหรือชานม · แก้ว 16 oz</span></div>
   <img id="wordmark" src="img/wordmark-navy.svg" alt="Kacha Haus">
 </div>
@@ -130,10 +133,10 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     { th: 'ชาองุ่นปั่น', d: 'องุ่นแดง บุกใส', p: 99 },
     { th: 'ชาองุ่นปั่นครีมชีส', d: 'ท็อปครีมชีสโฟม', p: 119 }
   ];
-  var SWEET = ['หวานชลบุรี', 'หวานกรุงเทพ'];
+  var SWEET = [['น้อย', 'กรุงเทพ'], ['ปกติ'], ['มาก', 'ชลบุรี']];   // sweetness: [level, nickname]; owner 2026-12-03: three levels, less = "Bangkok", more = "Chonburi"
   // cups standing in the big picture, back ones first: [centre x, y of the base, width] in px of the 470x452 picture.
   // Each cup is its own <img> (img/cup-s2.png) with its own shadow, so it can be moved or animated without touching the picture.
-  var HERO = [[142, 313, 110], [328, 313, 110], [235, 419, 140]];
+  var HERO = [[108, 282, 92], [300, 348, 122], [190, 423, 155]];
 
   var stage = document.getElementById('stage'), hero = document.getElementById('hero'), strip = document.getElementById('strip');
   var title = document.getElementById('title'), wordmark = document.getElementById('wordmark');
@@ -185,8 +188,8 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   var teas = list('teas', 'เมนูชา', 'แก้ว 16 oz', teaCol(0, HALF) + teaCol(HALF));
   var tcol = teas.querySelectorAll('.col');
   var blend = list('blend', 'ชาปั่น', 'ชาเขียวมะลิ · แก้ว 22 oz', labels('', 'ราคา') + '<div class="rows">' + BLENDED.map(function (b) { return row(b.th, b.d, 0, b.p); }).join('') + '</div>');
-  var sweet = list('sweet', 'ระดับความหวาน', 'ชาใส / ชานม เลือกได้', '<div class="opts">' + SWEET.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>');
-  var foot = el('', '<span>* ราคาเป็นบาท · ชาใส / ชานม แก้วกระดาษ 16 oz · ชาปั่น แก้ว 22 oz</span><span>* ชาใส / ชานม เลือกระดับความหวานได้: ' + SWEET.join(' / ') + '</span><span>* รูปใช้ประกอบเท่านั้น</span>', 'foot');
+  var sweet = list('sweet', 'ระดับความหวาน', 'ชาใส / ชานม เลือกได้', '<div class="opts">' + SWEET.map(function (x) { return '<span>' + esc(x[0]) + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</span>'; }).join('') + '</div>');
+  var foot = el('', '<span>* ราคาเป็นบาท · ชาใส / ชานม แก้วกระดาษ 16 oz · ชาปั่น แก้ว 22 oz</span><span>* ชาใส / ชานม เลือกระดับความหวานได้: ' + SWEET.map(function (x) { return x[0] + (x[1] ? ' (' + x[1] + ')' : ''); }).join(' / ') + '</span><span>* รูปใช้ประกอบเท่านั้น</span>', 'foot');
   function rowsOf (x) { return [].slice.call(x.querySelectorAll('.row')); }
   var rT = rowsOf(teas), rB = rowsOf(blend), rS = [].slice.call(sweet.querySelectorAll('.opts span'));
   function cols (w, gap) { [0, 1].forEach(function (k) { px(tcol[k], { left: k * (w + gap), width: w }); }); }
