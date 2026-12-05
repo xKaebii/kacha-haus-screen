@@ -71,6 +71,8 @@ h1,h2,h3{font-family:Kanit,Anuphan,sans-serif;margin:0;font-weight:600}
 .bar.pending{background:repeating-linear-gradient(135deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 45%,#fff) 5px 10px);opacity:.75}
 .bar.declined{background:#C9CAD6}
 .bar.cancel_req{outline:2px dashed var(--bad);outline-offset:-2px}
+.bar.free{background:color-mix(in srgb,var(--c) 14%,#fff);border:1.5px dashed var(--c)}
+.chip.free{background:var(--band);color:var(--indigo)}
 .row.mine .nm b::after{content:"ฉัน";font-size:10px;font-weight:600;background:var(--band);color:var(--indigo);padding:0 6px;border-radius:99px}
 .row.tap:active{background:var(--lilac)}
 .empty{color:var(--mute);font-size:13px;padding:6px 0 2px}
@@ -80,6 +82,8 @@ h1,h2,h3{font-family:Kanit,Anuphan,sans-serif;margin:0;font-weight:600}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{width:18px;height:10px;border-radius:3px;display:block;--c:var(--indigo);background:var(--c)}
 .legend i.pending{background:repeating-linear-gradient(135deg,var(--c) 0 4px,#A9ABD8 4px 8px)}
+.legend i.free{background:#E9EAFB;border:1.5px dashed var(--c)}
+.hint{font-size:12.5px;color:var(--mute);margin:6px 2px 0}
 
 /* lists */
 .sec{font:600 13px/1 Anuphan,sans-serif;color:var(--mute);margin:18px 2px 6px;display:flex;align-items:center;gap:8px}
@@ -166,7 +170,7 @@ const DEV = new URLSearchParams(location.search).get('dev');
 const DAYS = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
 const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const COLORS = ['#2B2A72', '#E2561F', '#2F8F6B', '#C9498B', '#B8860B', '#2F7FC1', '#7A4FD1', '#D43F3F', '#1F9AA8', '#6B7A2A'];
-const STATUS = { pending: ['รอยืนยัน', 'wait'], confirmed: ['ยืนยันแล้ว', 'okc'], declined: ['ไม่ได้กะ', 'no'], cancel_req: ['ขอยกเลิก', 'cancel'] };
+const STATUS = { pending: ['รอยืนยัน', 'wait'], confirmed: ['ยืนยันแล้ว', 'okc'], declined: ['ไม่ได้กะ', 'no'], cancel_req: ['ขอยกเลิก', 'cancel'], free: ['ว่าง', 'free'] };
 const S = { st: null, week: null, tab: location.hash.slice(1) || 'board', sheet: null };   // #inbox etc. opens that tab
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -221,7 +225,7 @@ function render() {
   }
   if (st.me.status !== 'active') {
     app.innerHTML = st.me.status === 'pending'
-      ? `<div class="center"><h1>รออนุมัติ</h1><p>ส่งชื่อ “${esc(st.me.name)}” ให้เจ้าของร้านแล้ว พออนุมัติจะลงกะได้เลย</p><button class="btn sec" data-act="reload">เช็กอีกครั้ง</button></div>`
+      ? `<div class="center"><h1>รออนุมัติ</h1><p>ส่งชื่อ “${esc(st.me.name)}” ให้เจ้าของร้านแล้ว พออนุมัติจะลงวันว่างได้เลย</p><button class="btn sec" data-act="reload">เช็กอีกครั้ง</button></div>`
       : `<div class="center"><h1>บัญชีนี้ปิดอยู่</h1><p>ติดต่อเจ้าของร้านถ้าต้องการกลับมาใช้งาน</p></div>`;
     return;
   }
@@ -261,7 +265,7 @@ function range() {   // hours shown on the timeline: 1 h around opening hours, s
 function gaps(date) {  // opening-hour stretches with fewer people than the minimum (pending + confirmed both count)
   const c = S.st.config, out = [];
   if (!c.minPeople) return out;
-  const list = S.st.shifts.filter((x) => x.date === date && x.status !== 'declined' && staffById(x.staffId).status === 'active');
+  const list = S.st.shifts.filter((x) => x.date === date && x.status !== 'declined' && x.status !== 'free' && staffById(x.staffId).status === 'active');
   let cur = null;
   for (let t = c.open; t < c.close; t += 30) {
     const n = new Set(list.filter((x) => x.start <= t && x.end > t).map((x) => x.staffId)).size;
@@ -277,10 +281,14 @@ function vBoard() {
   const step = r.span > 14 * 60 ? 180 : 120;
   let ticks = '';
   for (let t = Math.ceil(r.a / step) * step; t <= r.b; t += step) ticks += `<i style="left:${pct(t)}">${t / 60}</i>`;
-  let html = weekBar() + `<div class="legend"><span><i></i>ยืนยันแล้ว</span><span><i class="pending"></i>รอยืนยัน</span></div>`;
+  const anyPending = st.shifts.some((x) => x.status === 'pending');
+  let html = weekBar() + `<div class="legend"><span><i></i>กะ (ต้องมา)</span><span><i class="free"></i>ว่าง</span>${anyPending ? '<span><i class="pending"></i>รอยืนยัน</span>' : ''}</div>
+    <div class="hint">${boss ? 'แถวเส้นประ = น้องที่ลงว่าว่าง · แตะแถวนั้นเพื่อลงกะให้' : 'กด “ฉันว่างวันนี้” ในวันที่มาทำงานได้ · ผู้จัดการจะเลือกลงกะให้ แล้วกะจะขึ้นเป็นแถบสีเต็ม'}</div>`;
   for (let i = 0; i < 7; i++) {
     const date = addDays(st.weekStart, i), past = date < st.today, p = dparts(date);
-    const list = st.shifts.filter((x) => x.date === date).sort((x, y) => x.start - y.start || (x.staffId < y.staffId ? -1 : 1));
+    const list = st.shifts.filter((x) => x.date === date).sort((x, y) => (x.status === 'free') - (y.status === 'free') || x.start - y.start || (x.staffId < y.staffId ? -1 : 1));
+    const mineToday = list.some((x) => x.staffId === st.me.id && x.status !== 'declined');
+    const allDay = list.some((x) => x.staffId === st.me.id && x.status !== 'declined' && x.start <= c.open && x.end >= c.close);   // nothing left to offer that day
     const g = past ? [] : gaps(date);
     const gapChip = past ? '' : g.length
       ? `<span class="chip gap">ขาดคน ${g.slice(0, 2).map((x) => hm(x[0]) + '–' + hm(x[1])).join(', ')}${g.length > 2 ? ' …' : ''}</span>`
@@ -288,15 +296,15 @@ function vBoard() {
     const rows = list.map((x) => {
       const s = staffById(x.staffId), mine = x.staffId === st.me.id, can = boss || mine;
       return `<${can ? 'button' : 'div'} class="row${mine ? ' mine' : ''}${can ? ' tap' : ''}" ${can ? `data-act="edit" data-id="${esc(x.id)}"` : ''}>
-        <span class="nm"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(s.name)}</b><small>${hm(x.start)}–${hm(x.end)}</small>${x.status !== 'confirmed' ? `<em class="chip ${STATUS[x.status][1]}">${STATUS[x.status][0]}</em>` : ''}</span>
+        <span class="nm"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(s.name)}</b><small>${hm(x.start)}–${hm(x.end)}</small>${x.status !== 'confirmed' ? `<em class="chip ${STATUS[x.status][1]}">${STATUS[x.status][0]}${x.status === 'free' && boss ? ' · แตะเพื่อลงกะ' : ''}</em>` : ''}</span>
         <span class="track" style="--hour:${hourW}"><i class="closed" style="left:0;width:${pct(c.open)}"></i><i class="closed" style="left:${pct(c.close)};right:0"></i>
           <i class="bar ${esc(x.status)}" style="--c:${esc(s.color)};left:${pct(x.start)};width:${((x.end - x.start) / r.span * 100).toFixed(3)}%"></i></span>
       </${can ? 'button' : 'div'}>`;
     }).join('');
     html += `<section class="card${past ? ' past' : ''}">
       <div class="day-h"><h3>${DAYS[p.wd]}</h3><span class="date">${p.d} ${MONTHS[p.m]}</span>${date === st.today ? '<span class="chip today">วันนี้</span>' : ''}${gapChip}</div>
-      ${list.length ? `<div class="ruler"><span></span><span class="ticks">${ticks}</span></div>${rows}` : `<div class="empty">ยังไม่มีคนลง</div>`}
-      ${(!past || boss) ? `<button class="add" data-act="new" data-date="${date}">+ ${boss ? 'เพิ่มกะ' : 'ลงกะวันนี้'}</button>` : ''}
+      ${list.length ? `<div class="ruler"><span></span><span class="ticks">${ticks}</span></div>${rows}` : `<div class="empty">${boss ? 'ยังไม่มีกะ และยังไม่มีใครลงว่าว่าง' : 'ยังไม่มีกะ'}</div>`}
+      ${boss ? `<button class="add" data-act="new" data-date="${date}">+ เพิ่มกะ</button>` : (!past && !allDay ? `<button class="add" data-act="free" data-date="${date}">+ ${mineToday ? 'ว่างอีกช่วง' : 'ฉันว่างวันนี้'}</button>` : '')}
     </section>`;
   }
   return html;
@@ -315,7 +323,7 @@ function vInbox() {
     <button class="ibtn plain" data-act="st" data-id="${esc(x.id)}" data-st="confirmed">ให้มาตามเดิม</button><button class="ibtn nope" data-act="st" data-id="${esc(x.id)}" data-st="remove">ให้ยกเลิก</button></div>`; }).join('')}</div>`;
   if (pend.length) html += `<div class="sec">กะที่รอยืนยัน<button class="linkbtn" data-act="confirmall">ยืนยันทั้งหมด (${pend.length})</button></div><div class="card">${pend.map((x) => { const s = staffById(x.staffId); return `<div class="item"><div class="txt"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(s.name)}</b><small>${shiftLine(x)}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
     <button class="ibtn nope" data-act="st" data-id="${esc(x.id)}" data-st="declined">ไม่ให้</button><button class="ibtn yes" data-act="st" data-id="${esc(x.id)}" data-st="confirmed">ยืนยัน</button></div>`; }).join('')}</div>`;
-  if (!html) html = `<div class="center" style="min-height:50dvh"><h1>ไม่มีอะไรค้าง</h1><p>กะที่น้องลงใหม่ คำขอยกเลิก และคนที่ขอเข้าทีม จะมาอยู่ที่นี่</p></div>`;
+  if (!html) html = `<div class="center" style="min-height:50dvh"><h1>ไม่มีอะไรค้าง</h1><p>คนที่ขอเข้าทีม และคำขอยกเลิกกะ จะมาอยู่ที่นี่ · วันที่น้องลงว่าว่างดูได้ในแท็บ ตาราง</p></div>`;
   return html;
 }
 
@@ -372,8 +380,8 @@ function vShop() {
 function vMe() {
   const st = S.st, t = weekTotals()[st.me.id] || { ok: 0, wait: 0, days: new Set() };
   const mine = st.shifts.filter((x) => x.staffId === st.me.id).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.start - b.start));
-  return weekBar() + `<div class="card"><div class="stat"><div><b>${hrs(t.ok)}</b><small>ชม. ที่ยืนยันแล้ว</small></div><div><b>${hrs(t.wait)}</b><small>ชม. ที่รอยืนยัน</small></div></div></div>
-    <div class="sec">กะของฉันสัปดาห์นี้</div><div class="card">${mine.length ? mine.map((x) => `<button class="item" style="width:100%;text-align:left" data-act="edit" data-id="${esc(x.id)}"><div class="txt"><b>${dlabel(x.date)}</b><small>${hm(x.start)}–${hm(x.end)}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ${STATUS[x.status][1]}">${STATUS[x.status][0]}</span></button>`).join('') : `<div class="empty">ยังไม่ได้ลงกะสัปดาห์นี้ — ไปที่แท็บ ตาราง แล้วกด “ลงกะวันนี้” ในวันที่จะมา</div>`}</div>
+  return weekBar() + `<div class="card"><div class="stat"><div><b>${hrs(t.ok)}</b><small>ชม. ที่ยืนยันแล้ว</small></div><div><b>${mine.filter((x) => x.status === 'free').length}</b><small>วันว่างที่ยังไม่ได้กะ</small></div></div></div>
+    <div class="sec">กะและวันว่างของฉันสัปดาห์นี้</div><div class="card">${mine.length ? mine.map((x) => `<button class="item" style="width:100%;text-align:left" data-act="edit" data-id="${esc(x.id)}"><div class="txt"><b>${dlabel(x.date)}</b><small>${hm(x.start)}–${hm(x.end)}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ${STATUS[x.status][1]}">${STATUS[x.status][0]}</span></button>`).join('') : `<div class="empty">สัปดาห์นี้ยังไม่มีอะไร — ไปที่แท็บ ตาราง แล้วกด “ฉันว่างวันนี้” ในวันที่มาทำงานได้ ผู้จัดการจะเลือกลงกะให้</div>`}</div>
     <button class="btn sec" data-act="rename">เปลี่ยนชื่อเล่น (${esc(st.me.name)})</button>`;
 }
 
@@ -384,12 +392,14 @@ function closeSheet() { document.body.classList.remove('open'); S.sheet = null; 
 function shiftSheet(x, date) {
   const st = S.st, boss = isBoss(), c = st.config, isNew = !x;
   x = x || { date, staffId: st.me.id, start: c.open, end: c.close, note: '', status: null };
-  const mine = x.staffId === st.me.id;
+  const mine = x.staffId === st.me.id, free = x.status === 'free';
+  const freeOf = {};   // who said they are free that day (owner/manager see it next to the name)
+  st.shifts.forEach((s) => { if (s.date === x.date && s.status === 'free' && !freeOf[s.staffId]) freeOf[s.staffId] = s; });
   const locked = !boss && (x.status === 'confirmed' || x.status === 'cancel_req');
   S.sheet = { kind: 'shift', id: x.id || null, date: x.date };
   const lo = Math.min(Math.max(0, c.open - 120), x.start), hi = Math.max(Math.min(1440, c.close + 120), x.end);
-  const who = boss
-    ? `<label class="f">ใคร</label><select id="f-who">${st.staff.filter((s) => s.status === 'active').map((s) => `<option value="${esc(s.id)}"${s.id === x.staffId ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : '';
+  const who = boss && !free
+    ? `<label class="f">ใคร</label><select id="f-who">${st.staff.filter((s) => s.status === 'active').sort((a, b) => !!freeOf[b.id] - !!freeOf[a.id]).map((s) => `<option value="${esc(s.id)}"${s.id === x.staffId ? ' selected' : ''}>${esc(s.name)}${freeOf[s.id] ? ` · ว่าง ${hm(freeOf[s.id].start)}–${hm(freeOf[s.id].end)}` : ''}</option>`).join('')}</select>` : '';
   if (locked) {
     openSheet(`<h3>${dlabel(x.date)}</h3><div class="sub">${hm(x.start)}–${hm(x.end)} · ${STATUS[x.status][0]}</div>
       ${x.status === 'confirmed'
@@ -398,19 +408,36 @@ function shiftSheet(x, date) {
       <button class="btn sec" data-act="close">ปิด</button>`);
     return;
   }
-  const bossBtns = boss && !isNew
+  const bossBtns = free ? `<button class="btn dan" data-act="del">ลบวันว่างนี้</button>` : boss && !isNew
     ? `<div class="btnrow">${x.status !== 'confirmed' ? `<button class="btn sec" data-act="sheetst" data-st="confirmed" style="color:var(--ok)">ยืนยันกะนี้</button>` : `<button class="btn sec" data-act="sheetst" data-st="pending">ยกเลิกการยืนยัน</button>`}<button class="btn dan" data-act="del">ลบกะนี้</button></div>`
     : (!isNew ? `<button class="btn dan" data-act="del">ลบกะนี้</button>` : '');
-  openSheet(`<h3>${isNew ? (boss ? 'เพิ่มกะ' : 'ลงกะ') : 'แก้กะ'} · ${dlabel(x.date)}</h3>
-    <div class="sub">${isNew ? (boss ? 'กะที่เจ้าของร้านเพิ่มเองถือว่ายืนยันแล้ว' : 'ลงแล้วรอเจ้าของร้านยืนยัน') : (x.status ? 'สถานะ: ' + STATUS[x.status][0] : '')}</div>
+  openSheet(`<h3>${free ? 'ลงกะให้ ' + esc(staffById(x.staffId).name) : isNew ? (boss ? 'เพิ่มกะ' : 'ลงกะ') : 'แก้กะ'} · ${dlabel(x.date)}</h3>
+    <div class="sub">${free ? `ว่าง ${hm(x.start)}–${hm(x.end)}${x.note ? ' · ' + esc(x.note) : ''} — ปรับเวลาได้ แล้วกด ลงกะ` : isNew ? (boss ? 'กะที่เจ้าของร้าน/ผู้จัดการลงให้ ถือว่ายืนยันแล้ว' : 'ลงแล้วรอเจ้าของร้านยืนยัน') : (x.status ? 'สถานะ: ' + STATUS[x.status][0] : '')}</div>
     ${who}
     <div class="two"><div><label class="f">เข้า</label><select id="f-start">${timeOptions(x.start, lo, hi - 30)}</select></div>
     <div><label class="f">ออก</label><select id="f-end">${timeOptions(x.end, lo + 30, hi)}</select></div></div>
     <div class="quick"><button data-act="quick" data-a="${c.open}" data-b="${c.close}">ทั้งวัน ${hm(c.open)}–${hm(c.close)}</button></div>
     <div class="len" id="f-len"></div>
     <label class="f">หมายเหตุ (ไม่ใส่ก็ได้)</label><input type="text" id="f-note" maxlength="80" value="${esc(x.note)}" placeholder="เช่น มาสายได้ 15 นาที">
-    <button class="btn pri" id="f-save" data-act="save">${isNew && !boss ? 'ส่งให้เจ้าของร้านยืนยัน' : 'บันทึก'}</button>
+    <button class="btn pri" id="f-save" data-act="save">${free ? 'ลงกะ' : isNew && !boss ? 'ส่งให้เจ้าของร้านยืนยัน' : 'บันทึก'}</button>
     ${bossBtns}`);
+  syncLen();
+}
+// staff: the hours I am free on one day
+function freeSheet(x, date) {
+  const c = S.st.config, isNew = !x;
+  x = x || { date, start: c.open, end: c.close, note: '' };
+  S.sheet = { kind: 'free', id: x.id || null, date: x.date };
+  const lo = Math.min(Math.max(0, c.open - 120), x.start), hi = Math.max(Math.min(1440, c.close + 120), x.end);
+  openSheet(`<h3>ฉันว่าง · ${dlabel(x.date)}</h3>
+    <div class="sub">บอกช่วงเวลาที่มาทำงานได้ ผู้จัดการจะเลือกลงกะให้</div>
+    <div class="two"><div><label class="f">ว่างตั้งแต่</label><select id="f-start">${timeOptions(x.start, lo, hi - 30)}</select></div>
+    <div><label class="f">ถึง</label><select id="f-end">${timeOptions(x.end, lo + 30, hi)}</select></div></div>
+    <div class="quick"><button data-act="quick" data-a="${c.open}" data-b="${c.close}">ทั้งวัน ${hm(c.open)}–${hm(c.close)}</button></div>
+    <div class="len" id="f-len"></div>
+    <label class="f">หมายเหตุ (ไม่ใส่ก็ได้)</label><input type="text" id="f-note" maxlength="80" value="${esc(x.note)}" placeholder="เช่น หลังเลิกเรียน">
+    <button class="btn pri" id="f-save" data-act="fsave">บันทึก</button>
+    ${isNew ? '' : `<button class="btn dan" data-act="del">ไม่ว่างแล้ว (ลบ)</button>`}`);
   syncLen();
 }
 function syncLen() {
@@ -425,7 +452,7 @@ function memberSheet(s) {
   openSheet(`<h3>${esc(s.name)}</h3><div class="sub">ชื่อใน LINE: ${esc(s.lineName || '—')}</div>
     <label class="f">ชื่อเล่นที่ใช้ในตาราง</label><input type="text" id="m-name" maxlength="20" value="${esc(s.name)}">
     <label class="f">สีในตาราง</label><div class="swatches">${COLORS.map((c) => `<button data-act="color" data-c="${c}" style="--c:${c}" class="${c === s.color ? 'on' : ''}" aria-label="สี"></button>`).join('')}</div>
-    ${owner && s.role !== 'owner' ? `<label class="f">สิทธิ์</label><select id="m-role"><option value="staff"${s.role === 'staff' ? ' selected' : ''}>พนักงาน — ลงกะของตัวเอง</option><option value="manager"${s.role === 'manager' ? ' selected' : ''}>ผู้จัดการ — ยืนยันกะและจัดการทีมได้</option></select>` : ''}
+    ${owner && s.role !== 'owner' ? `<label class="f">สิทธิ์</label><select id="m-role"><option value="staff"${s.role === 'staff' ? ' selected' : ''}>พนักงาน — ลงวันว่างของตัวเอง</option><option value="manager"${s.role === 'manager' ? ' selected' : ''}>ผู้จัดการ — เลือกน้องลงกะและจัดการทีมได้</option></select>` : ''}
     <button class="btn pri" data-act="msave">บันทึก</button>
     ${s.role !== 'owner' && !self ? `<button class="btn dan" data-act="mtoggle" data-to="${s.status === 'off' ? 'active' : 'off'}">${s.status === 'off' ? 'เปิดการใช้งานอีกครั้ง' : 'ปิดการใช้งาน (ลาออก/พักงาน)'}</button>` : ''}`);
 }
@@ -448,12 +475,19 @@ document.addEventListener('click', async (e) => {
   else if (a === 'week') { S.week = addDays(st.weekStart, +el.dataset.d); act('init', {}); }
   else if (a === 'thisweek') { S.week = mondayOf(st.today); act('init', {}); }
   else if (a === 'new') shiftSheet(null, el.dataset.date);
-  else if (a === 'edit') { const x = st.shifts.find((s) => s.id === el.dataset.id); if (x) shiftSheet(x); }
+  else if (a === 'edit') { const x = st.shifts.find((s) => s.id === el.dataset.id); if (x) (x.status === 'free' && !isBoss() ? freeSheet : shiftSheet)(x); }
+  else if (a === 'free') {   // one tap = free for the whole opening hours; a second stretch on the same day asks for the times
+    const d = el.dataset.date;
+    if (st.shifts.some((x) => x.date === d && x.staffId === st.me.id && x.status !== 'declined')) freeSheet(null, d);
+    else act('setFree', { date: d }, 'ลงว่าว่างทั้งวันแล้ว · แตะแถวเพื่อแก้เวลา');
+  }
+  else if (a === 'fsave') act('setFree', { id: S.sheet.id, date: S.sheet.date, start: +$('#f-start').value, end: +$('#f-end').value, note: $('#f-note').value }, 'บันทึกวันว่างแล้ว');
   else if (a === 'quick') { $('#f-start').value = el.dataset.a; $('#f-end').value = el.dataset.b; syncLen(); }
   else if (a === 'save') {
     const p = { id: S.sheet.id, date: S.sheet.date, start: +$('#f-start').value, end: +$('#f-end').value, note: $('#f-note').value };
     if ($('#f-who')) p.staffId = $('#f-who').value;
-    act('saveShift', p, isBoss() ? 'บันทึกแล้ว' : 'ส่งแล้ว รอเจ้าของร้านยืนยัน');
+    const wasFree = (st.shifts.find((s) => s.id === p.id) || {}).status === 'free';
+    act('saveShift', p, wasFree ? 'ลงกะแล้ว' : isBoss() ? 'บันทึกแล้ว' : 'ส่งแล้ว รอเจ้าของร้านยืนยัน');
   }
   else if (a === 'del') act('deleteShift', { id: S.sheet.id }, 'ลบแล้ว');
   else if (a === 'reqcancel') act('requestCancel', { id: S.sheet.id }, 'ส่งคำขอยกเลิกแล้ว');
@@ -477,7 +511,7 @@ function fail(t) { $('#app').innerHTML = `<div class="center"><h1>เปิด�
 async function bootDev() {
   await loadScript('core.js');
   const users = { owner: { sub: 'U-owner', name: 'Owner (LINE)' }, a: { sub: 'U-a', name: 'Aye (LINE)' }, b: { sub: 'U-b', name: 'Bee (LINE)' }, new: { sub: 'U-new', name: 'Newbie (LINE)' } };
-  const user = users[DEV] || users.owner, KEY = 'kh-dev-db-v2';
+  const user = users[DEV] || users.owner, KEY = 'kh-dev-db-v3';
   const now = new Date(), today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   let t = JSON.parse(localStorage.getItem(KEY) || 'null');
   const db = { read: (k) => JSON.parse(JSON.stringify(t[k])), write: (k, r) => { t[k] = JSON.parse(JSON.stringify(r)); localStorage.setItem(KEY, JSON.stringify(t)); } };
@@ -489,7 +523,9 @@ async function bootDev() {
     const m = mondayOf(today), d = (n) => addDays(m, n);
     [['s2', d(0), 600, 960], ['s3', d(0), 900, 1200], ['s2', d(1), 600, 900], ['s3', d(2), 720, 1200], ['s2', d(3), 540, 780], ['s3', d(3), 780, 1260], ['s2', d(4), 600, 840], ['s2', d(5), 600, 1200], ['s3', d(5), 660, 1020], ['s3', d(6), 600, 900], ['s2', d(7), 600, 960], ['s3', d(8), 600, 1200]]
       .forEach((r) => api.handle(users.owner, 'saveShift', { staffId: r[0], date: r[1], start: r[2], end: r[3] }));
-    api.handle(users.owner, 'setStatus', { ids: ['h8', 'h9', 'h10', 'h11', 'h12'], status: 'pending' });
+    api.handle(users.owner, 'setStatus', { ids: ['h8', 'h9', 'h10', 'h11', 'h12'], status: 'remove' });
+    [[users.a, d(5)], [users.b, d(5), 720, 1200], [users.a, d(6)], [users.b, d(6)], [users.a, d(7)], [users.b, d(8), 600, 960], [users.a, d(9)], [users.b, d(9)]]
+      .forEach((r) => { try { api.handle(r[0], 'setFree', r[2] ? { date: r[1], start: r[2], end: r[3] } : { date: r[1] }); } catch (e) {} });
     localStorage.setItem(KEY, JSON.stringify(t));
   }
   mock = async (action, params) => {
