@@ -149,6 +149,7 @@ select:focus,input:focus{outline:none;border-color:var(--indigo)}
 .btn.sec{background:#fff;border:1.5px solid var(--line);color:var(--indigo);display:block;margin:14px 0 0;font:700 15px/1.45 Anuphan,system-ui,sans-serif}
 .btn.dan{background:#fff;border:1.5px solid #F2C6C0;color:var(--bad)}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input.secret{-webkit-text-security:disc;font-size:15px}
 .note{background:var(--lilac);border-radius:12px;padding:10px 12px;font-size:13px;color:#55577A;margin-top:12px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .swatches button{width:32px;height:32px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
@@ -424,7 +425,21 @@ function vShop() {
     <label class="f">ต้องมีคนอย่างน้อย (คน) ในแต่ละกะ</label>
     <select id="c-min" ${dis}>${[0, 1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}"${n === c.minPeople ? ' selected' : ''}>${n === 0 ? 'ไม่ต้องเตือน' : n + ' คน'}</option>`).join('')}</select>
     ${owner ? `<button class="btn pri" data-act="saveshop">บันทึก</button>` : ''}</div>
-    <div class="note">น้องแตะเลือกกะที่มาได้ แล้วเจ้าของร้าน/ผู้จัดการเลือกคนลงแต่ละกะ · ตารางขึ้นป้าย “ขาดคน” ในกะที่คนน้อยกว่าจำนวนนี้ · ถ้าเปลี่ยนเวลากะ กะที่ลงไว้ก่อนหน้าจะยังเป็นเวลาเดิม${owner ? '' : ' · เฉพาะเจ้าของร้านที่แก้หน้านี้ได้'}</div>`;
+    <div class="note">น้องแตะเลือกกะที่มาได้ แล้วเจ้าของร้าน/ผู้จัดการเลือกคนลงแต่ละกะ · ตารางขึ้นป้าย “ขาดคน” ในกะที่คนน้อยกว่าจำนวนนี้ · ถ้าเปลี่ยนเวลากะ กะที่ลงไว้ก่อนหน้าจะยังเป็นเวลาเดิม${owner ? '' : ' · เฉพาะเจ้าของร้านที่แก้หน้านี้ได้'}</div>` + notifyCard();
+}
+
+// owner only: switch for LINE notifications. The token typed here is sent once and never comes back.
+function notifyCard() {
+  const n = S.st.notify; if (!n) return '';
+  const form = `<label class="f" for="ntok">Channel access token ของ LINE พนักงาน (Kacha Haus Staff)</label>
+    <input type="text" class="secret" id="ntok" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="วาง token ที่นี่">
+    <button class="btn pri" data-act="ntfset">${n.on ? 'บันทึก token ใหม่' : 'เปิดแจ้งเตือน'}</button>`;
+  return `<div class="sec">แจ้งเตือนใน LINE</div><div class="card">
+    <div class="item"><div class="txt"><b>${n.on ? 'เปิดอยู่' : 'ยังปิดอยู่'}</b><small>${n.on ? 'ส่งจาก ' + esc(n.name || 'LINE พนักงาน') : 'ยังไม่มีข้อความเด้งหาใคร'}</small></div><span class="chip ${n.on ? 'okc' : 'wait'}">${n.on ? 'เปิด' : 'ปิด'}</span></div>
+    ${n.on ? `<button class="btn sec" data-act="ntftest">ส่งข้อความทดสอบหาฉัน</button>
+      ${S.ntfEdit ? form : `<button class="btn sec" data-act="ntfedit">เปลี่ยน token</button>`}
+      <button class="btn dan" data-act="ntfoff">ปิดแจ้งเตือน</button>` : form}</div>
+    <div class="note">เปิดแล้ว คนที่ถูกลงกะหรือถูกเอาออกจากกะจะได้ข้อความจาก LINE พนักงาน และเจ้าของร้าน/ผู้จัดการจะได้ข้อความเมื่อมีคนขอเข้าทีมหรือขอยกเลิกกะ · คนรับต้องเพิ่ม LINE พนักงานเป็นเพื่อนก่อน · token เอาจาก LINE Developers → Kacha Haus Staff → Messaging API → Channel access token → Issue · token ถูกเก็บในระบบหลังบ้านของร้าน แอพจะไม่แสดงกลับมาอีก</div>`;
 }
 
 function vMe() {
@@ -537,6 +552,10 @@ document.addEventListener('click', async (e) => {
   else if (a === 'color') { S.sheet.color = el.dataset.c; el.parentNode.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el)); }
   else if (a === 'msave') { const p = { id: S.sheet.id, name: $('#m-name').value, color: S.sheet.color }; if ($('#m-role')) p.role = $('#m-role').value; act('staffUpdate', p, 'บันทึกแล้ว'); }
   else if (a === 'mtoggle') act('staffUpdate', { id: S.sheet.id, status: el.dataset.to }, el.dataset.to === 'off' ? 'ปิดการใช้งานแล้ว' : 'เปิดการใช้งานแล้ว');
+  else if (a === 'ntfset') { const box = $('#ntok'), v = box.value.replace(/\s+/g, ''); if (!v) return toast('วาง token ก่อน'); box.value = ''; S.ntfEdit = false; act('notifySet', { token: v }, 'เปิดแจ้งเตือนแล้ว'); }
+  else if (a === 'ntfedit') { S.ntfEdit = true; render(); }
+  else if (a === 'ntftest') act('notifyTest', {}, 'ส่งแล้ว ดูใน LINE — ถ้าไม่เด้ง ให้เพิ่ม LINE พนักงานเป็นเพื่อนก่อน');
+  else if (a === 'ntfoff') { if (confirm('ปิดแจ้งเตือน? token ที่เก็บไว้จะถูกลบ')) { S.ntfEdit = false; act('notifyOff', {}, 'ปิดแจ้งเตือนแล้ว'); } }
   else if (a === 'saveshop') act('configUpdate', { shifts: shiftsCfg().map((s, i) => ({ name: s.name, start: +$('#s-a' + i).value, end: +$('#s-b' + i).value })), minPeople: +$('#c-min').value }, 'บันทึกแล้ว');
 });
 
@@ -551,7 +570,10 @@ async function bootDev() {
   const now = new Date(), today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   let t = JSON.parse(localStorage.getItem(KEY) || 'null');
   const db = { read: (k) => JSON.parse(JSON.stringify(t[k])), write: (k, r) => { t[k] = JSON.parse(JSON.stringify(r)); localStorage.setItem(KEY, JSON.stringify(t)); } };
-  const api = khCreateApi(db, () => ({ date: today, stamp: new Date().toISOString() }));
+  // pretend switch for notifications: keeps no token, anything starting with "bad" is refused
+  const ntf = { on: false, name: '' };
+  const notify = { status: () => ({ on: ntf.on, name: ntf.name }), set: (tok) => { if (/^bad/.test(tok)) throw Object.assign(new Error('LINE ไม่รับ token นี้ ลองคัดลอกใหม่ให้ครบทั้งบรรทัด'), { code: 'bad_token' }); ntf.on = true; ntf.name = 'Kacha Haus Staff (@dev)'; }, clear: () => { ntf.on = false; ntf.name = ''; }, test: () => {} };
+  const api = khCreateApi(db, () => ({ date: today, stamp: new Date().toISOString() }), notify);
   if (!t) {   // sample data for looking at the screens — never shipped
     t = { staff: [], shifts: [], config: [] };
     api.handle(users.owner, 'register', { name: 'เจ้าของร้าน' }); api.handle(users.a, 'register', { name: 'น้อง A' }); api.handle(users.b, 'register', { name: 'น้อง B' });
