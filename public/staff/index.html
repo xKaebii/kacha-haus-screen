@@ -213,7 +213,7 @@ async function post(action, params, keepalive) {
 }
 async function call(action, params) {
   await flush();   // free shifts ticked a moment ago go first
-  params = Object.assign({ week: S.week }, params || {});
+  params = Object.assign({ from: S.week || 'next' }, params || {});   // the 7 days on screen; first load = from tomorrow
   document.body.classList.add('busy');
   try {
     const r = await post(action, params);
@@ -255,7 +255,7 @@ function flush(keepalive) {
       const sh = shiftsCfg(), week = S.st.weekStart;
       const slots = [...myFreeSet()].map((k) => { const [d, i] = k.split('|'); return { date: d, start: sh[+i].start, end: sh[+i].end }; });
       let r;
-      try { r = await post('setFreeWeek', { week, slots }, keepalive); } catch (e) { r = { ok: false }; }
+      try { r = await post('setFreeWeek', { from: week, slots }, keepalive); } catch (e) { r = { ok: false }; }
       if (!r.ok) {
         if (r.code === 'auth' && !DEV) { try { liff.logout(); } catch (e) {} location.reload(); return; }
         if (r.message) toast(r.message);
@@ -312,11 +312,11 @@ function render() {
 
 function weekBar() {
   const ws = S.st.weekStart, a = dparts(ws), b = dparts(addDays(ws, 6));
-  const thisWeek = ws === mondayOf(S.st.today);
+  const home = ws === addDays(S.st.today, 1);   // the schedule opens on tomorrow
   const label = a.m === b.m ? `${a.d}–${b.d} ${MONTHS[a.m]}` : `${a.d} ${MONTHS[a.m]} – ${b.d} ${MONTHS[b.m]}`;
-  return `<div class="week"><button class="navbtn" data-act="week" data-d="-7" aria-label="สัปดาห์ก่อน">‹</button>
-    <h2>${label}<span>${thisWeek ? 'สัปดาห์นี้' : `<button class="linkbtn" data-act="thisweek">กลับสัปดาห์นี้</button>`}</span></h2>
-    <button class="navbtn" data-act="week" data-d="7" aria-label="สัปดาห์ถัดไป">›</button></div>`;
+  return `<div class="week"><button class="navbtn" data-act="week" data-d="-7" aria-label="7 วันก่อนหน้า">‹</button>
+    <h2>${label}<span>${home ? '7 วัน เริ่มพรุ่งนี้' : `<button class="linkbtn" data-act="thisweek">กลับไปเริ่มพรุ่งนี้</button>`}</span></h2>
+    <button class="navbtn" data-act="week" data-d="7" aria-label="7 วันถัดไป">›</button></div>`;
 }
 function mondayOf(s) { return addDays(s, -dparts(s).wd); }
 
@@ -352,8 +352,8 @@ function vBoard() {
     const stray = rows.filter((x) => !sh.some((s) => inSlot(x, s)) && (WORK.includes(x.status) || boss));   // made before shifts, outside every shift
     const gapChip = past || !min ? '' : short ? `<span class="chip gap">ขาดคน ${short} กะ</span>` : `<span class="chip full">คนครบ</span>`;
     html += `<section class="card${past ? ' past' : ''}">
-      <div class="day-h"><h3>${DAYS[p.wd]}</h3><span class="date">${p.d} ${MONTHS[p.m]}</span>${date === st.today ? '<span class="chip today">วันนี้</span>' : ''}${gapChip}<span class="sp"></span>
-        ${!boss && open ? `<button class="linkbtn" data-act="allday" data-date="${date}">${ticked === open ? 'ล้างวันนี้' : 'ว่างทั้งวัน'}</button>` : ''}</div>
+      <div class="day-h"><h3>${DAYS[p.wd]}</h3><span class="date">${p.d} ${MONTHS[p.m]}</span>${date === st.today ? '<span class="chip today">วันนี้</span>' : date === addDays(st.today, 1) ? '<span class="chip today">พรุ่งนี้</span>' : ''}${gapChip}<span class="sp"></span>
+        ${!boss && open ? `<button class="linkbtn" data-act="allday" data-date="${date}">${ticked === open ? 'ล้างทั้งวัน' : 'ว่างทั้งวัน'}</button>` : ''}</div>
       <div class="slots" style="--n:${sh.length}">${tiles}</div>
       ${stray.length ? `<div class="other">เวลาอื่น: ${stray.map((x) => `${boss ? `<button data-act="old" data-id="${esc(x.id)}">` : ''}${esc(staffById(x.staffId).name)} ${hm(x.start)}–${hm(x.end)}${x.status === 'free' ? ' (ว่าง)' : ''}${boss ? '</button>' : ''}`).join(' · ')}</div>` : ''}
     </section>`;
@@ -395,7 +395,7 @@ function vTeam() {
   const line = (s) => { const t = tot[s.id] || { ok: 0, n: 0, wait: 0, days: new Set() };
     return `<button class="item" style="width:100%;text-align:left" data-act="member" data-id="${esc(s.id)}"><div class="txt"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(s.name)}${s.role !== 'staff' ? ` <span class="chip okc">${s.role === 'owner' ? 'เจ้าของร้าน' : 'ผู้จัดการ'}</span>` : ''}</b>
       <small>${s.status === 'off' ? 'ปิดการใช้งาน' : `${t.n} กะ · ${hrs(t.ok)} ชม. · ${t.days.size} วัน${t.wait ? ` · รอยืนยันอีก ${hrs(t.wait)} ชม.` : ''}`}</small></div><span style="color:var(--mute)">›</span></button>`; };
-  return weekBar() + `<div class="sec">กะที่ลงแล้วในสัปดาห์นี้ · รวม ${cnt} กะ (${hrs(sum)} ชม.)</div><div class="card">${act.map(line).join('')}</div>
+  return weekBar() + `<div class="sec">กะที่ลงแล้วใน 7 วันนี้ · รวม ${cnt} กะ (${hrs(sum)} ชม.)</div><div class="card">${act.map(line).join('')}</div>
     ${off.length ? `<div class="sec">ปิดการใช้งาน</div><div class="card">${off.map(line).join('')}</div>` : ''}
     ${monthCard()}
     <div class="note">ให้น้องใหม่เปิดลิงก์แอพนี้ใน LINE แล้วกด “ขอเข้าทีม” — คำขอจะขึ้นในแท็บ รอยืนยัน</div>`;
@@ -433,7 +433,7 @@ function vMe() {
   const row = (x) => { const tap = WORK.includes(x.status);
     return `<${tap ? `button data-act="mine" data-id="${esc(x.id)}"` : 'div'} class="item" style="width:100%;text-align:left"><div class="txt"><b>${dlabel(x.date)}</b><small>${slotLabel(x)}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ${STATUS[x.status][1]}">${STATUS[x.status][0]}</span></${tap ? 'button' : 'div'}>`; };
   return weekBar() + `<div class="card"><div class="stat"><div><b>${t.n}</b><small>กะที่ได้ (${hrs(t.ok)} ชม.)</small></div><div><b>${mine.filter((x) => x.status === 'free').length}</b><small>กะที่ลงว่าว่างไว้</small></div></div></div>
-    <div class="sec">กะของฉันสัปดาห์นี้</div><div class="card">${mine.length ? mine.map(row).join('') : `<div class="empty">สัปดาห์นี้ยังไม่มีอะไร — ไปที่แท็บ ตาราง แล้วแตะกะที่มาทำงานได้ ผู้จัดการจะเลือกลงกะให้</div>`}</div>
+    <div class="sec">กะของฉันใน 7 วันนี้</div><div class="card">${mine.length ? mine.map(row).join('') : `<div class="empty">7 วันนี้ยังไม่มีอะไร — ไปที่แท็บ ตาราง แล้วแตะกะที่มาทำงานได้ ผู้จัดการจะเลือกลงกะให้</div>`}</div>
     <button class="btn sec" data-act="rename">เปลี่ยนชื่อเล่น (${esc(st.me.name)})</button>`;
 }
 
@@ -509,7 +509,7 @@ document.addEventListener('click', async (e) => {
   else if (a === 'reload') act('init', {});
   else if (a === 'register') { const v = $('#regname').value.trim(); if (!v) return toast('ใส่ชื่อเล่นก่อน'); act('register', { name: v }); }
   else if (a === 'week') { S.week = addDays(st.weekStart, +el.dataset.d); act('init', {}); }
-  else if (a === 'thisweek') { S.week = mondayOf(st.today); act('init', {}); }
+  else if (a === 'thisweek') { S.week = addDays(st.today, 1); act('init', {}); }
   else if (a === 'tog' || a === 'allday') {   // staff: tick / untick the shifts I am free for (saved a moment later, see flush)
     const d = el.dataset.date, set = myFreeSet();
     if (a === 'tog') { const k = d + '|' + el.dataset.i; if (set.has(k)) set.delete(k); else set.add(k); }
