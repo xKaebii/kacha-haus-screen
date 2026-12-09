@@ -185,6 +185,35 @@ input.secret{-webkit-text-security:disc;font-size:15px}
 .swatches button{width:32px;height:32px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
 .swatches button.on{box-shadow:0 0 0 2.5px var(--navy)}
 
+/* money summary (owner only) */
+.mny .big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mny .big div{background:var(--lilac);border-radius:12px;padding:10px 12px;min-width:0}
+.mny .big b{display:block;font:700 24px/1.15 Kanit,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mny .big small{color:var(--mute);font-size:12px}
+.mny .sub2{font-size:12.5px;color:var(--mute);margin:8px 2px 0}
+.pos{color:var(--ok)} .neg{color:var(--bad)}
+.led{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.led:first-child{border-top:0}
+.led span{flex:1;min-width:0}
+.led span small{display:block;color:var(--mute);font-size:12px}
+.led b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.led.sum{border-top:1.5px solid var(--navy);margin-top:2px;padding-top:9px;font-weight:700}
+.led.sum b{font:700 18px/1.2 Kanit,sans-serif}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}
+.drow:first-child{border-top:0}
+.drow .dn{font-weight:600}
+.drow .ds{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.drow small{color:var(--mute);font-size:12.5px}
+.drow .dp{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.drow .dbar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--lilac);overflow:hidden;margin-top:4px}
+.drow .dbar i{display:block;height:100%;background:var(--indigo);border-radius:2px}
+.warnc{background:#FFF6E0;border:1px solid #F1DFA6;border-radius:12px;padding:10px 12px;font-size:13px;color:#6A5200;margin:10px 0}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;margin-bottom:8px}
+.frow label{font-size:14px;min-width:0;display:flex;align-items:center;gap:6px}
+.frow label small{color:var(--mute);font-size:12px}
+.frow input{text-align:right;font-variant-numeric:tabular-nums}
+.sheet h4{font:600 13px/1 Anuphan,sans-serif;color:var(--mute);margin:18px 0 8px}
+
 /* full-page states */
 .center{min-height:80dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 .center h1{font-size:24px;margin-bottom:6px}
@@ -452,10 +481,11 @@ function render() {
   const boss = isBoss();
   const inboxN = boss ? (st.inbox || []).length + st.staff.filter((x) => x.status === 'pending').length : 0;
   const tabs = boss
-    ? [['board', 'ตาราง', 'M4 6h16M4 12h16M4 18h10'], ['inbox', 'รอยืนยัน', 'M5 12l4 4 10-10'], ['team', 'ทีม', 'M8 11a3 3 0 100-6 3 3 0 000 6zm8 0a3 3 0 100-6M3 19c0-3 2-5 5-5s5 2 5 5m3-5c2 0 5 1 5 5'], ['shop', 'ร้าน', 'M4 10l1-5h14l1 5M5 10v9h14v-9M9 19v-5h6v5']]
+    ? [['board', 'ตาราง', 'M4 6h16M4 12h16M4 18h10'], ['inbox', 'รอยืนยัน', 'M5 12l4 4 10-10'], ['team', 'ทีม', 'M8 11a3 3 0 100-6 3 3 0 000 6zm8 0a3 3 0 100-6M3 19c0-3 2-5 5-5s5 2 5 5m3-5c2 0 5 1 5 5'], ['shop', 'ร้าน', 'M4 10l1-5h14l1 5M5 10v9h14v-9M9 19v-5h6v5']].concat(st.me.role === 'owner' ? [['money', 'สรุป', 'M5 19V11m7 8V5m7 14v-6']] : [])
     : [['board', 'ตาราง', 'M4 6h16M4 12h16M4 18h10'], ['me', 'ของฉัน', 'M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-4 3-6 7-6s7 2 7 6']];
   if (!tabs.some((t) => t[0] === S.tab)) S.tab = 'board';
-  const body = { board: vBoard, inbox: vInbox, team: vTeam, shop: vShop, me: vMe }[S.tab]();
+  const body = { board: vBoard, inbox: vInbox, team: vTeam, shop: vShop, me: vMe, money: vMoney }[S.tab]();
+  if (S.tab === 'money') moneyOpen();
   const role = st.me.role === 'owner' ? 'เจ้าของร้าน' : st.me.role === 'manager' ? 'ผู้จัดการ' : '';
   app.innerHTML = `
     <header class="top"><div class="wrap"><div class="brand">KACHA Haus<small>ตารางกะ</small></div>
@@ -622,6 +652,111 @@ function vMe() {
     <button class="btn sec" data-act="rename">เปลี่ยนชื่อเล่น (${esc(st.me.name)})</button>`;
 }
 
+/* ---------- money summary (owner only) ----------
+   Sales come from the POS's close-drawer e-mails (sent in every night), wages from the booked shifts, the rest from
+   what the owner types under "ตั้งค่าต้นทุน". The last answer is kept on this phone and shown at once; a fresh one
+   is fetched behind it (the tab never waits for the back end). */
+const M = { data: null, month: null, at: 0, busy: false, err: false };
+const MK = 'kh-money-v1' + (DEV ? '-' + DEV : '');
+const FULLMONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const baht = (n) => (n == null ? '—' : Number(n).toLocaleString('th-TH', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }));
+const minus = (n) => (n ? '−' + baht(n) : '0');
+const sign = (n) => (n == null ? '' : n < 0 ? 'neg' : 'pos');
+const monthShift = (ym, n) => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+function moneyKeep() { try { if (M.data && S.sub) localStorage.setItem(MK, JSON.stringify({ sub: S.sub, data: M.data })); } catch (e) {} }
+function moneyOpen() {   // called on every render of the tab: starts a fetch when what is shown is missing or old
+  if (!M.data && !M.month) { try { const c = JSON.parse(localStorage.getItem(MK) || 'null'); if (c && c.sub === S.sub && c.data) { M.data = c.data; M.month = c.data.month; setTimeout(render, 0); } } catch (e) {} }
+  if (M.busy || (M.err && Date.now() - M.at < 60000) || (M.data && M.data.month === (M.month || M.data.month) && Date.now() - M.at < 60000)) return;
+  moneyLoad();
+}
+async function moneyLoad() {
+  const want = M.month;
+  M.busy = true; M.err = false; syncN++; syncBar();
+  try {
+    const r = await post('money', want ? { month: want } : {});
+    if (!r.ok) { if (!authGone(r)) M.err = true; }
+    else if (want === M.month) { M.data = r.state.money; M.month = M.data.month; M.at = Date.now(); if (M.data.month === addDays(M.data.today, -1).slice(0, 7)) moneyKeep(); }
+  } catch (e) { M.err = true; }
+  M.busy = false; syncN--; syncBar();
+  if (M.err) M.at = Date.now();   // do not hammer a back end that is not answering
+  if (S.tab === 'money' && !document.body.classList.contains('open')) render();
+  if (want !== M.month) moneyOpen();
+}
+function moneyBar(ym) {
+  const cur = M.data && M.data.today ? M.data.today.slice(0, 7) : localDay().slice(0, 7);
+  return `<div class="week"><button class="navbtn" data-act="mmonth" data-d="-1" aria-label="เดือนก่อนหน้า">‹</button>
+    <h2>${FULLMONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}<span>สรุปยอดขายและกำไรรายวัน</span></h2>
+    <button class="navbtn" data-act="mmonth" data-d="1" aria-label="เดือนถัดไป" ${ym >= cur ? 'disabled style="opacity:.35"' : ''}>›</button></div>`;
+}
+function vMoney() {
+  const d = M.data, ym = M.month || (d && d.month) || localDay().slice(0, 7);
+  if (!d || d.month !== ym) return moneyBar(ym) + (M.err ? `<div class="card"><div class="empty">ยังโหลดไม่ได้</div><button class="btn sec" data-act="mreload">ลองใหม่</button></div>` : `<div class="center" style="min-height:40dvh"><div class="spin"></div><p>กำลังโหลด…</p></div>`);
+  const t = d.total, has = d.days.filter((x) => x.sales != null), last = has[has.length - 1], max = Math.max(1, ...has.map((x) => x.sales));
+  const miss = [];
+  if (d.cfg.rent == null) miss.push('ค่าตึก');
+  if (d.cfg.wageDefault == null && d.days.some((x) => x.peopleList.some((p) => p.cost == null))) miss.push('ค่าแรง');
+  const led = (label, v, sub, cls) => `<div class="led${cls ? ' ' + cls : ''}"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><b>${v}</b></div>`;
+  return `<div class="mny">${moneyBar(ym)}
+    ${!d.feed ? `<div class="warnc"><b>ยังไม่ได้เชื่อมอีเมลจาก POS</b> — ยอดขายจะขึ้นที่นี่หลังติดตั้งตัวส่งอีเมลรายคืนเสร็จ</div>` : ''}
+    ${miss.length ? `<div class="warnc"><b>ยังไม่ได้ใส่${miss.join(' และ ')}</b> — กำไรที่เห็นยังไม่ได้หักส่วนนี้ <button class="linkbtn" data-act="mcfg">ใส่ตอนนี้</button></div>` : ''}
+    ${last ? `<div class="sec">ล่าสุด · ${dlabel(last.date)}</div><div class="card"><div class="big"><div><b>${baht(last.sales)}</b><small>ยอดขาย (บาท)</small></div><div><b class="${sign(last.profit)}">${baht(last.profit)}</b><small>กำไร (บาท)</small></div></div>
+      <div class="sub2">${last.cups} แก้ว${last.freeCups ? ` + แจก ${last.freeCups}` : ''} · ${last.bills} บิล · ค่าแรง ${baht(last.labour)} · ค่าตึก ${baht(last.rent)}</div>
+      <button class="btn sec" data-act="mday" data-d="${last.date}">ดูรายละเอียด</button></div>` : ''}
+    <div class="sec">รวมทั้งเดือน · ${t.days} วันที่มียอดขาย</div><div class="card">
+      ${t.days ? led('ยอดขาย', baht(t.sales), `${baht(t.cups)} แก้ว · ${baht(t.bills)} บิล · ส่วนลดไปแล้ว ${baht(Math.abs(t.discount))}`) + led('ต้นทุนวัตถุดิบ', minus(t.cogs), `รวมแก้วที่แจก ${baht(t.freeCups)} แก้ว`) + (t.fee ? led('ค่าธรรมเนียมแอพ', minus(t.fee)) : '') + led('ค่าแรง', minus(t.labour), `${baht(t.hours)} ชม. ตามกะที่ลงไว้`) + led('ค่าตึก', minus(t.rent)) + (t.otherFixed ? led('ค่าใช้จ่ายอื่น', minus(t.otherFixed)) : '') + led('กำไร', `<span class="${sign(t.profit)}">${baht(t.profit)}</span>`, '', 'sum')
+        : `<div class="empty">เดือนนี้ยังไม่มียอดขายจาก POS</div>`}</div>
+    ${d.days.length ? `<div class="sec">รายวัน</div><div class="card">${d.days.slice().reverse().map((x) => `<button class="drow" data-act="mday" data-d="${x.date}">
+      <span class="dn">${dlabel(x.date)}</span><span class="ds">${x.sales == null ? '—' : baht(x.sales)}</span>
+      <small>${x.sales == null ? 'ไม่มีอีเมลปิดรอบขาย' : `${x.cups} แก้ว · ${baht(x.hours)} ชม.`}</small><span class="dp ${sign(x.profit)}">${x.profit == null ? '' : 'กำไร ' + baht(x.profit)}</span>
+      ${x.sales == null ? '' : `<span class="dbar"><i style="width:${Math.round(x.sales / max * 100)}%"></i></span>`}</button>`).join('')}</div>` : ''}
+    <button class="btn sec" data-act="mcfg">ตั้งค่าต้นทุน (ค่าตึก · ค่าแรง · ต้นทุนต่อแก้ว)</button>
+    <div class="note">ยอดขายมาจากอีเมลปิดรอบขายของ POS ซึ่งส่งเข้ามาทุกคืนราวตี 1${d.feed && d.feed.at ? ` · เข้ามาล่าสุด ${dlabel(d.feed.at.slice(0, 10))} ${d.feed.at.slice(11, 16)} น.` : ''} · ค่าแรงคิดจากกะที่ลงไว้ในแอพ ไม่ใช่เวลาเข้างานจริง · กำไร = ยอดขาย − ต้นทุนวัตถุดิบ − ค่าธรรมเนียมแอพ − ค่าแรง − ค่าตึกและค่าใช้จ่ายอื่นเฉลี่ยต่อวัน · หน้านี้เห็นเฉพาะเจ้าของร้าน</div></div>`;
+}
+function moneyDaySheet(date) {
+  const x = M.data && M.data.days.find((r) => r.date === date); if (!x) return;
+  S.sheet = { kind: 'mday' };
+  const led = (label, v, sub, cls) => `<div class="led${cls ? ' ' + cls : ''}"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><b>${v}</b></div>`;
+  const people = x.peopleList.length ? x.peopleList.map((p) => `${esc(p.name)} ${baht(p.hours)} ชม.`).join(' · ') : 'ไม่มีกะที่ลงไว้';
+  openSheet(`<h3>${dlabel(x.date)}</h3><div class="sub">${x.sales == null ? 'ไม่มีอีเมลปิดรอบขายของวันนี้' : `${x.cups} แก้ว${x.freeCups ? ` + แจก ${x.freeCups}` : ''} · ${x.bills} บิล`}</div>
+    ${x.sales == null ? '' : `<div class="card">${led('ยอดขายก่อนส่วนลด', baht(x.gross)) + led('ส่วนลด / โปรโมชั่น', baht(x.discount)) + led('ยอดขาย', baht(x.sales), x.payList.map((p) => `${esc(p.name)} ${baht(p.amount)}`).join(' · '), 'sum')}</div>
+    <div class="card">${led('ต้นทุนวัตถุดิบ', minus(x.cogs), x.catList.map((c) => `${esc(c.name)} ${c.qty}`).join(' · ')) + (x.fee ? led('ค่าธรรมเนียมแอพ', minus(x.fee)) : '') + led('ค่าแรง', minus(x.labour), people) + led('ค่าตึก', minus(x.rent), 'ค่าเช่าต่อเดือน ÷ จำนวนวันในเดือน') + (x.otherFixed ? led('ค่าใช้จ่ายอื่น', minus(x.otherFixed)) : '') + led('กำไร', `<span class="${sign(x.profit)}">${baht(x.profit)}</span>`, x.margin == null ? '' : `${Math.round(x.margin * 100)}% ของยอดขาย`, 'sum')}</div>`}
+    ${x.sales == null ? `<div class="card">${led('ค่าแรง', baht(x.labour), people) + led('ค่าตึก', baht(x.rent))}</div>` : ''}
+    ${x.noteList.length ? `<div class="note">${x.noteList.map(esc).join('<br>')}</div>` : ''}
+    <button class="btn sec" data-act="close">ปิด</button>`);
+}
+function moneyCfgSheet() {
+  const d = M.data; if (!d) return;
+  S.sheet = { kind: 'mcfg' };
+  const c = d.cfg, v = (n) => (n == null ? '' : String(n));
+  const num = (id, val, ph) => `<input type="text" inputmode="decimal" autocomplete="off" id="${id}" value="${esc(v(val))}" placeholder="${esc(ph || '')}">`;
+  const row = (label, input, small) => `<div class="frow"><label>${label}${small ? `<small>${small}</small>` : ''}</label>${input}</div>`;
+  openSheet(`<h3>ตั้งค่าต้นทุน</h3><div class="sub">ใส่เป็นบาท ช่องที่เว้นว่าง = ยังไม่คิด · แก้แล้วตัวเลขย้อนหลังทุกวันจะคิดใหม่ตามค่านี้</div>
+    <h4>ค่าใช้จ่ายต่อเดือน</h4>
+    ${row('ค่าตึก / ค่าเช่า', num('mc-rent', c.rent, 'บาท/เดือน'))}
+    ${row('ค่าใช้จ่ายอื่นรวม', num('mc-other', c.other, 'บาท/เดือน'), 'น้ำ ไฟ เน็ต ฯลฯ')}
+    <h4>ค่าแรงต่อชั่วโมง</h4>
+    ${row('ทุกคน', num('mc-wage', c.wageDefault, 'บาท/ชม.'))}
+    ${d.staff.map((p, i) => row(`<i class="dot" style="background:${esc(p.color)}"></i>${esc(p.name)}`, `<input type="text" inputmode="decimal" autocomplete="off" data-wage="${esc(p.id)}" value="${esc(v(c.wage[p.id]))}" placeholder="เท่าทุกคน">`)).join('')}
+    <div class="hint">ใส่เฉพาะคนที่ได้ไม่เท่าคนอื่น · คนที่ไม่คิดค่าแรง (เช่นเจ้าของร้าน) ใส่ 0</div>
+    <h4>ต้นทุนวัตถุดิบต่อแก้ว</h4>
+    ${d.cats.map((n) => row(esc(n), `<input type="text" inputmode="decimal" autocomplete="off" data-cup="${esc(n)}" value="${esc(v(c.cupCost[n]))}" placeholder="${n in d.cupDefault ? d.cupDefault[n] : 'บาท/แก้ว'}">`)).join('')}
+    <div class="hint">ตัวเลขสีจางคือค่าประมาณจากสูตรของร้าน ใช้ไปก่อนจนกว่าจะใส่เอง</div>
+    ${d.pays.length ? `<h4>ค่าธรรมเนียมที่แอพหัก (%)</h4>${d.pays.map((n) => row(esc(n), `<input type="text" inputmode="decimal" autocomplete="off" data-fee="${esc(n)}" value="${esc(v(Object.keys(c.feePct).reduce((a, k) => (k.toLowerCase() === n.toLowerCase() ? c.feePct[k] : a), null)))}" placeholder="0">`)).join('')}
+    <div class="hint">เช่น Grab หัก 30% ใส่ 30 · ช่องทางที่ไม่โดนหักเว้นว่างไว้</div>` : ''}
+    <button class="btn pri" data-act="mcfgsave">บันทึก</button><button class="btn sec" data-act="close">ปิด</button>`);
+}
+async function moneyCfgSave() {
+  const val = (el) => el.value.replace(/[,\s]/g, ''), cfg = { rent: val($('#mc-rent')), other: val($('#mc-other')), wageDefault: val($('#mc-wage')), wage: {}, cupCost: {}, feePct: {} };
+  document.querySelectorAll('#sheet [data-wage]').forEach((el) => { cfg.wage[el.dataset.wage] = val(el); });
+  document.querySelectorAll('#sheet [data-cup]').forEach((el) => { cfg.cupCost[el.dataset.cup] = val(el); });
+  document.querySelectorAll('#sheet [data-fee]').forEach((el) => { cfg.feePct[el.dataset.fee] = val(el); });
+  try {
+    const st = await call('moneySet', { month: M.month, cfg }, true);
+    M.data = st.money; M.at = Date.now(); if (M.data.month === addDays(M.data.today, -1).slice(0, 7)) moneyKeep();
+    closeSheet(); render(); toast('บันทึกแล้ว คิดตัวเลขใหม่แล้ว');
+  } catch (e) { toast(e && e.message ? e.message : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); }
+}
+
 /* ---------- bottom sheet ---------- */
 function openSheet(html) { $('#sheet').innerHTML = `<div class="grab"></div><div class="wrap">${html}</div>`; document.body.classList.add('open'); }
 function closeSheet() { document.body.classList.remove('open'); S.sheet = null; }
@@ -696,6 +831,11 @@ document.addEventListener('click', async (e) => {
   }
   else if (a === 'tab') { S.tab = el.dataset.tab; render(); window.scrollTo(0, 0); }
   else if (a === 'close') closeSheet();
+  else if (a === 'mmonth') { const cur = M.month || localDay().slice(0, 7), to = monthShift(cur, +el.dataset.d); if (el.disabled) return; M.month = to; render(); window.scrollTo(0, 0); }
+  else if (a === 'mreload') { M.at = 0; M.err = false; render(); }
+  else if (a === 'mday') moneyDaySheet(el.dataset.d);
+  else if (a === 'mcfg') moneyCfgSheet();
+  else if (a === 'mcfgsave') moneyCfgSave();
   else if (a === 'reload') act('init', {});
   else if (a === 'register') { const v = $('#regname').value.trim(); if (!v) return toast('ใส่ชื่อเล่นก่อน'); act('register', { name: v }); }
   else if (a === 'week') goWeek(addDays(st.weekStart, +el.dataset.d));
@@ -749,12 +889,12 @@ function loadScript(src) { return new Promise((ok, no) => { const s = document.c
 function fail(t) { $('#app').innerHTML = `<div class="center"><h1>เปิดไม่ได้</h1><p>${esc(t)}</p><button class="btn sec" onclick="location.reload()">ลองใหม่</button></div>`; }
 
 async function bootDev() {
-  await loadScript('core.js');
+  await loadScript('money.js'); await loadScript('core.js');
   const users = { owner: { sub: 'U-owner', name: 'Owner (LINE)' }, a: { sub: 'U-a', name: 'Aye (LINE)' }, b: { sub: 'U-b', name: 'Bee (LINE)' }, new: { sub: 'U-new', name: 'Newbie (LINE)' } };
-  const user = users[DEV] || users.owner, KEY = 'kh-dev-db-v4';
+  const user = users[DEV] || users.owner, KEY = 'kh-dev-db-v5';
   const now = new Date(), today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   let t = JSON.parse(localStorage.getItem(KEY) || 'null');
-  const db = { read: (k) => JSON.parse(JSON.stringify(t[k])), write: (k, r) => { t[k] = JSON.parse(JSON.stringify(r)); localStorage.setItem(KEY, JSON.stringify(t)); } };
+  const db = { read: (k) => JSON.parse(JSON.stringify(t[k] || [])), write: (k, r) => { t[k] = JSON.parse(JSON.stringify(r)); localStorage.setItem(KEY, JSON.stringify(t)); } };
   // pretend switch for notifications: keeps no token, anything starting with "bad" is refused
   const ntf = { on: false, name: '' };
   const notify = { status: () => ({ on: ntf.on, name: ntf.name }), set: (tok) => { if (/^bad/.test(tok)) throw Object.assign(new Error('LINE ไม่รับ token นี้ ลองคัดลอกใหม่ให้ครบทั้งบรรทัด'), { code: 'bad_token' }); ntf.on = true; ntf.name = 'Kacha Haus Staff (@dev)'; }, clear: () => { ntf.on = false; ntf.name = ''; }, test: () => {} };
@@ -770,6 +910,17 @@ async function bootDev() {
       [7, 0, ['s2']], [7, 2, ['s3']], [8, 1, ['s2']]].forEach((r) => put(r[0], r[1], r[2]));
     free(users.a, 0, [[5, 2], [6, 0], [6, 1]]); free(users.b, 0, [[6, 0], [6, 2]]);
     free(users.a, 1, [[7, 1], [8, 0], [9, 0], [9, 1], [10, 2], [12, 0], [12, 1], [12, 2]]); free(users.b, 1, [[8, 0], [8, 2], [9, 1], [9, 2], [11, 0], [11, 1], [12, 2], [13, 0]]);
+    // pretend POS reports for the money tab: one closed till a day for the past days of this month
+    const ym = addDays(today, -1).slice(0, 7), tills = [];
+    for (let i = 1; ym + '-' + String(i).padStart(2, '0') < today; i++) {
+      const day = ym + '-' + String(i).padStart(2, '0'), q = [30 + (i * 7) % 19, 48 + (i * 11) % 27, 12 + (i * 5) % 14], sub = q[0] * 60 + q[1] * 70 + q[2] * 109, disc = -Math.round(sub * 0.16);
+      if (i % 9 === 4) continue;   // a day with no report
+      tills.push({ kind: 'end', drawerId: 'D' + i, start: { date: day, min: 465 }, end: { date: day, min: 1205 }, promos: [], refund: null, totalBills: 40, voidAll: null, drawerDiff: 0,
+        revenue: { categories: [{ name: 'ชาใส', qty: q[0], amount: q[0] * 60 }, { name: 'ชานม', qty: q[1], amount: q[1] * 70 }, { name: 'ชาปั่น', qty: q[2], amount: q[2] * 109 }], qty: q[0] + q[1] + q[2], subTotal: sub, discount: disc, total: sub + disc, bills: 30 + i, channels: [] },
+        nonRevenue: { categories: [{ name: 'ชานม', qty: 3, amount: 210 }], qty: 3, subTotal: 210, total: 210, channels: [] },
+        payments: [{ name: 'Cash', child: false, count: 9, amount: Math.round((sub + disc) * 0.25) }, { name: 'LINE Pay', child: false, count: 20, amount: Math.round((sub + disc) * 0.65) }, { name: 'Custom Payment', child: false, count: 4, amount: sub + disc - Math.round((sub + disc) * 0.25) - Math.round((sub + disc) * 0.65) }, { name: 'Grab', child: true, count: 4, amount: sub + disc - Math.round((sub + disc) * 0.25) - Math.round((sub + disc) * 0.65) }] });
+    }
+    t['pos:' + ym] = tills; t['money:feed'] = [{ at: today + 'T01:21:07+07:00', last: addDays(today, -1) }];
     localStorage.setItem(KEY, JSON.stringify(t));
   }
   mock = async (action, params) => {
