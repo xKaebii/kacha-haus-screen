@@ -87,6 +87,10 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 .card .pr small { font-size: 12.5px; font-weight: 500; margin-right: 4px; color: rgba(255,255,255,.82); }
 .card .rec { position: absolute; left: 18px; top: 84px; height: 24px; padding: 0 11px; border-radius: 12px; background: #FF6A1A; color: #fff;
   font-size: 13.5px; font-weight: 700; line-height: 24px; white-space: nowrap; }
+.card .rec.low { top: 116px; }
+/* character label: two words in an outlined pill under the English name (same row on every card) */
+.card .tag { position: absolute; left: 18px; top: 84px; height: 23px; padding: 0 10px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,.9); color: #fff;
+  font-size: 14px; font-weight: 600; line-height: 23px; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.22); }
 
 /* price lists: bold heading with a small note at the right, a hairline, small column labels, then rows in dark ink (two price columns, same colour) */
 .sec .hd { position: relative; height: 50px; white-space: nowrap; }
@@ -97,6 +101,7 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 .sec .lb { position: relative; height: 28px; }
 .sec .lb u, .sec .lb i { position: absolute; top: 8px; width: 70px; text-align: center; font-size: 14px; font-weight: 500; font-style: normal; text-decoration: none; line-height: 20px; color: rgba(27,27,43,.6); }
 .sec .lb u { right: 92px; }
+.sec .lb s { position: absolute; top: 8px; right: 180px; width: 96px; text-align: center; font-size: 14px; font-weight: 500; text-decoration: none; line-height: 20px; color: rgba(27,27,43,.6); }
 .sec .lb i { right: 8px; }
 .row { position: relative; height: 96px; white-space: nowrap; will-change: transform, opacity; backface-visibility: hidden; }
 .row span { position: absolute; }
@@ -105,6 +110,10 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   font-size: 12px; font-weight: 700; font-style: normal; line-height: 19px; }   /* the board marks its picks with a small orange sign beside the name */
 .row .d { left: 1px; top: 55px; font-size: 16px; line-height: 21px; color: rgba(27,27,43,.5); }
 .row .a, .row .p { top: 0; width: 70px; text-align: center; font-size: 27px; font-weight: 500; line-height: 94px; }
+/* strength of the tea: five dots, filled from the left (1 = light, 5 = bold), in its own column left of the prices */
+.row .lv { right: 180px; top: 40px; width: 96px; height: 14px; text-align: center; font-size: 0; line-height: 0; }
+.row .lv i { display: inline-block; width: 11px; height: 11px; margin: 0 3px; border-radius: 50%; border: 1.5px solid rgba(27,27,43,.35); box-sizing: border-box; }
+.row .lv i.on { background: #1B1B2B; border-color: #1B1B2B; }
 .row .a { right: 92px; }
 .row .p { right: 8px; }
 /* choices as pills: toppings (a block on the right) and sweetness (a bar under the tea list: hairline, bold label, pills) */
@@ -144,12 +153,14 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   // u = width in px of one repeat of the giant word in w-ID.png (word + gap; from build-tiles-loop.py in the main repo), n = repeats in the strip.
   // fl = ingredients around the cup: [file letter, left, top, width, in front of the cup (1) or behind it (0)], px inside the 317x194 card.
   // The pictures carry their own soft shadow and some reach past the edge of the card.
+  // d = taste wording under the name in the list · tag = two-word character label on the card · lv = strength 1 (light) - 5 (bold), shown as dots in the list.
+  // d, tag and lv are a TRIAL (2026-12-09): written by Claude from the kind of tea, not from tasting; the owner has not confirmed them.
   var TEAS = [   // rec: 1 = "แนะนำ" badge on the card · fs = name size if long
-    { id: '01', th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อู่หลงหิน คั่ว', rec: 1, u: 500, n: 2, fl: [['a', 244, 108, 92, 1], ['b', 136, 112, 62, 1], ['c', 166, 6, 28, 0]] },
-    { id: '02', th: 'คามิเลีย', en: 'CAMELLIA', d: 'อู่หลงใบแตก', rec: 1, u: 369, n: 2, fl: [['a', 256, -26, 88, 1], ['b', 232, 126, 84, 1], ['c', 146, 92, 46, 0]] },
-    { id: '03', th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', u: 330, n: 2, fl: [['a', 246, 106, 88, 1], ['b', 140, 102, 60, 1], ['c', 158, 8, 44, 0]] },
-    { id: '04', th: 'อู่หลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', fs: 25, u: 482, n: 2, fl: [['a', 258, -22, 84, 1], ['b', 250, 124, 70, 1], ['c', 138, 100, 60, 0]] },
-    { id: '07', th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อู่หลงหอมหมื่นลี้', u: 426, n: 2, fl: [['a', 242, 100, 92, 1], ['b', 138, 124, 56, 1], ['c', 158, 10, 44, 0]] }
+    { id: '01', th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อู่หลงคั่วไฟ เข้ม หอมควัน', tag: 'เข้ม · คั่ว', lv: 5, rec: 1, u: 500, n: 2, fl: [['a', 244, 108, 92, 1], ['b', 136, 112, 62, 1], ['c', 166, 6, 28, 0]] },
+    { id: '02', th: 'คามิเลีย', en: 'CAMELLIA', d: 'อู่หลงหอมดอกไม้ นุ่ม กลมกล่อม', tag: 'นุ่ม · ดอกไม้', lv: 3, rec: 1, u: 369, n: 2, fl: [['a', 256, -26, 88, 1], ['b', 232, 126, 84, 1], ['c', 146, 92, 46, 0]] },
+    { id: '03', th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ เบา สดชื่น', tag: 'เบา · สดชื่น', lv: 1, u: 330, n: 2, fl: [['a', 246, 106, 88, 1], ['b', 140, 102, 60, 1], ['c', 158, 8, 44, 0]] },
+    { id: '04', th: 'อู่หลงข้าวหอม', en: 'RICE OOLONG', d: 'อู่หลงหอมข้าวคั่ว ละมุน', tag: 'ละมุน · ข้าวคั่ว', lv: 3, fs: 25, u: 482, n: 2, fl: [['a', 258, -22, 84, 1], ['b', 250, 124, 70, 1], ['c', 138, 100, 60, 0]] },
+    { id: '07', th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อู่หลงหอมดอกหมื่นลี้ หวานหอม', tag: 'หอมหวาน · ดอกไม้', lv: 2, u: 426, n: 2, fl: [['a', 242, 100, 92, 1], ['b', 138, 124, 56, 1], ['c', 158, 10, 44, 0]] }
   ];
   // last two cards: the grape frappes in the shop's 22 oz cup, cut out (pic). The green one is the red picture dyed green.
   // Prices of the green one (99 / 119) are the ones in the POS; they were set by Claude from the owner's "like the grape frappe", not said by the owner.
@@ -158,8 +169,8 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     { id: '09', th: 'ชาองุ่นเขียวปั่น', en: 'GREEN GRAPE TEA FRAPPE', fs: 25, ens: 11, pic: 'grape-green-solo.png', u: 255, n: 3, fl: [['b', 256, -22, 84, 0], ['a', 240, 116, 82, 1], ['c', 164, 126, 42, 1]] }
   ];
   var BLENDED = [   // p = plain, c = with cream cheese (POS: G01 / G02, G03 / G04)
-    { th: 'ชาองุ่นปั่น', d: 'องุ่นแดง บุกใส', p: 99, c: 119 },
-    { th: 'ชาองุ่นเขียวปั่น', d: 'องุ่นเขียว บุกใส', p: 99, c: 119 }
+    { th: 'ชาองุ่นปั่น', d: 'ชามะลิปั่น องุ่นแดง บุกใส', p: 99, c: 119 },
+    { th: 'ชาองุ่นเขียวปั่น', d: 'ชามะลิปั่น องุ่นเขียว บุกใส', p: 99, c: 119 }
   ];
   // sweetness: [level, name]; owner 2026-12-09: levels 0, 25, 50, 70, 100 named ศูนย์, กรุงเทพเนทีฟ, กรุงเทพ, ปกติ, ชลบุรี
   // (earlier the same day: 0 / 12.5 / 25 / 50 / 100 without names; before that: 0 / less "Bangkok" / normal / more "Chonburi")
@@ -204,7 +215,7 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
       '<div class="mq"><img class="wd" src="img/b/w-' + n + '.png" style="width:' + t.u * t.n + 'px" alt=""></div><img class="ov" src="img/b/o-' + n + '.png" alt="">' +
       '<div class="nm"' + (t.fs ? ' style="font-size:' + t.fs + 'px"' : '') + '>' + esc(t.th) + '</div><div class="en"' + (t.ens ? ' style="font-size:' + t.ens + 'px;letter-spacing:.7px"' : '') + '>' + esc(t.en) + '</div>' +
       back + sh + '<img class="obj ' + (solo ? 'solo" src="img/b/' + t.pic + '"' : 'cup" src="img/cup-s2.png"') + ' style="left:' + cl + 'px" alt="">' + front +
-      (t.rec ? '<div class="rec">แนะนำ</div>' : '') +
+      (t.tag ? '<div class="tag">' + esc(t.tag) + '</div>' : '') + (t.rec ? '<div class="rec' + (t.tag ? ' low' : '') + '">แนะนำ</div>' : '') +
       '<div class="pr"><span><small>' + l1 + '</small>' + p1 + '</span><span><small>' + l2 + '</small>' + p2 + '</span></div>');
     return { el: d, fl: [].slice.call(d.querySelectorAll('.fl')), wd: d.querySelector('.wd'), u: t.u };
   }
@@ -212,13 +223,14 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   GRAPES.forEach(function (g, i) { cards.push(card(TEAS.length + i, g, 'solo', 'ปั่น', BLENDED[i].p, 'ครีมชีส', BLENDED[i].c)); });
 
   // price lists: all the teas in one list of two columns with the sweetness bar under it; blended drinks and toppings on their own
-  function labels (a, p) { return '<div class="lb">' + (a ? '<u>' + a + '</u>' : '') + (p ? '<i>' + p + '</i>' : '') + '</div>'; }
+  function labels (a, p, k) { return '<div class="lb">' + (k ? '<s>' + k + '</s>' : '') + (a ? '<u>' + a + '</u>' : '') + (p ? '<i>' + p + '</i>' : '') + '</div>'; }
+  function dots (n) { var h = ''; for (var i = 1; i <= 5; i++) h += '<i' + (i <= n ? ' class="on"' : '') + '></i>'; return '<span class="lv">' + h + '</span>'; }
   function list (id, th, note, body) { return el('sec', '<div class="hd"><b>' + th + '</b><span>' + note + '</span></div><div class="ln"></div>' + body, id); }
-  function row (name, desc, a, p, rec) {
-    return '<div class="row"><span class="t">' + esc(name) + (rec ? '<em>แนะนำ</em>' : '') + '</span><span class="d">' + esc(desc) + '</span>' + (a ? '<span class="a">' + a + '</span>' : '') + (p ? '<span class="p">' + p + '</span>' : '') + '</div>';
+  function row (name, desc, a, p, rec, lv) {
+    return '<div class="row"><span class="t">' + esc(name) + (rec ? '<em>แนะนำ</em>' : '') + '</span><span class="d">' + esc(desc) + '</span>' + (lv ? dots(lv) : '') + (a ? '<span class="a">' + a + '</span>' : '') + (p ? '<span class="p">' + p + '</span>' : '') + '</div>';
   }
   var HALF = Math.ceil(TEAS.length / 2);
-  function teaCol (from, to) { return '<div class="col">' + labels('ชาใส', 'ชานม') + '<div class="rows">' + TEAS.slice(from, to).map(function (t) { return row(t.th, t.d, CLEAR, MILK, t.rec); }).join('') + '</div></div>'; }
+  function teaCol (from, to) { return '<div class="col">' + labels('ชาใส', 'ชานม', 'ความเข้ม') + '<div class="rows">' + TEAS.slice(from, to).map(function (t) { return row(t.th, t.d, CLEAR, MILK, t.rec, t.lv); }).join('') + '</div></div>'; }
   var teas = list('teas', 'เมนูชา', 'แก้ว 16 oz', teaCol(0, HALF) + teaCol(HALF));
   var tcol = teas.querySelectorAll('.col');
   function pills (a) { return '<div class="opts">' + a.map(function (x) { return '<span>' + esc(x[0]) + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</span>'; }).join('') + '</div>'; }
