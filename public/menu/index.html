@@ -314,5 +314,24 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
     if (q.has('at')) setTimeout(function () { gsap.globalTimeline.time(+q.get('at')); }, 60);
   }
 })();
+// Self-update: the page stays open on the shop screen for days and nobody reloads it, so every 5 minutes it fetches its own
+// file and, when the published file is no longer the one seen first, opens itself again (the address keeps its settings, r = a
+// fresh number so no cached copy is used). No network, an error page or a file:// address: nothing happens.
+(function () {
+  if (!window.fetch || !/^http/.test(location.protocol)) return;
+  var seen = null;
+  function check () {
+    fetch(location.pathname + '?r=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      if (t.indexOf('id="stage"') < 0) return;   // not this page
+      if (seen === null) { seen = t; return; }
+      if (t === seen) return;
+      var p = new URLSearchParams(location.search);
+      p.set('r', Date.now());
+      location.replace(location.pathname + '?' + p.toString());
+    }).catch(function () {});
+  }
+  check();
+  setInterval(check, 300000);
+})();
 </script>
 </body></html>
