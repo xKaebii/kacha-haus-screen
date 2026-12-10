@@ -27,30 +27,30 @@
      Design canvas 1920x1080 (landscape); a portrait screen gets a 1080x1920 arrangement of the same blocks.
      Built for a weak player: rounded corners are baked into the pictures (white corners on the white board), the cup is one small
      PNG shared by every card, and only transform/opacity animate. No filters, no masks, no blend modes.
-     Artwork: the big picture and the strip are a microcement studio set (owner, 2026-12-03: "เอาคอนเซปเป็น ไมโครซีเมนต์ดีกว่า"),
-     the same hand-trowelled look as the shop's POS photos, in two colours: terracotta wall x indigo floor and plinths (the cup's
-     colour). The two colours are Claude's pick, not confirmed by the owner. Our own generated pictures (Nano Banana Pro, with the POS
-     mother scene as the material reference), no brand, no people.
+     Artwork (owner, 2026-12-10: new pictures for the two on the left, and new ingredients around the cups, all with Nano Banana 3):
+     the big picture and the strip are the fabric-backdrop set of the shop's POS menu photos - thin peach fabric, off-white table and
+     plinths, the ingredients of the five teas. The peach colour and what lies on the table are Claude's pick, not confirmed by the
+     owner. Our own generated pictures (the POS photo of Da Hong Pao as the reference for the set), no brand, no people.
      The big picture has NO cups in it; its three cups and their soft shadows are separate <img> in #hero (HERO below) and stand on
      the three plinths.
      Card layers, bottom to top: img/b/t-ID.jpg (tile: colour + glow), img/b/w-ID.png (the word, repeated, sliding inside a plain
      rectangular overflow:hidden box - only its transform changes), img/b/o-ID.png (static cover: the tile again, fading out to the
      right so the letters melt away under the name and prices, plus the white outside the round corners), then text, ingredients,
      shadow, cup. All three pictures come from digital/menu-photos/layers-board/build-tiles-loop.sh in the main repo.
-     Ingredients: Nano Banana Pro photographs, background removed, a soft shadow baked into each PNG.
+     Ingredients: Nano Banana 3 photographs (third set, 2026-12-10), background removed, a soft shadow baked into each PNG.
      Motion: blocks rise in once, the three hero cups rise in one after another, each card's ingredients fade in a beat after the card;
      then the ingredients drift gently and the giant words slide left, slowly and at a constant speed, all the time.
      Nothing else moves: after the entrance the cups stay still and no row of the price lists is highlighted (owner, 2026-12-02).
      Names / prices: TEAS, GRAPES, BLENDED, CLEAR, MILK, SWEET, TOPPING below. Teas from docs/kacha-haus-project-summary.md (2026-11-27);
      frappes and the toppings as they stand in the shop's POS on 2026-12-07; sweetness levels 0 / 25 / 50 / 70 / 100 % with their names (owner, 2026-12-09).
-     Pictures: img/b/hero-cement.jpg (no cups), img/b/shadow.png, img/b/strip-cement.jpg, img/b/t-ID.jpg, w-ID.png, o-ID.png (cards),
-     img/cup-s2.png, img/b/grape-solo.png, img/b/grape-green-solo.png, img/b/e2-ID-a/b/c.png (ingredients with baked shadow, three per
-     drink). ID = the drink's picture number (id in TEAS / GRAPES); 06 was Gardenia and is no longer used here. The green grape cup
-     and fruit (grape-green-solo.png, e2-09-*) are the red ones dyed green by digital/menu-photos/layers-board/build-green-grape.sh,
-     not photographs of the real drink.
-     Prompts and method: docs/higgsfield-menu-photos.md v34 (big picture, strip, moving word), v31 (tiles, ingredients), v27 (cup) in the main repo. The frappe cards
+     Pictures: img/b/hero-fabric.jpg (no cups), img/b/shadow.png, img/b/strip-fabric.jpg, img/b/t-ID.jpg, w-ID.png, o-ID.png (cards),
+     img/cup-s2.png, img/b/grape-solo.png, img/b/grape-green-solo.png, img/b/e3-ID-a/b/c.png (ingredients with baked shadow, three per
+     drink). ID = the drink's picture number (id in TEAS / GRAPES); 05 was Tieguanyin and 06 Gardenia, no longer used here. The green
+     grape cup (grape-green-solo.png) is the red one dyed green by digital/menu-photos/layers-board/build-green-grape.sh, not a
+     photograph of the real drink; its fruit pieces (e3-09-*) are generated green grapes.
+     Prompts and method: docs/higgsfield-menu-photos.md v45 (big picture, strip, ingredients), v34 (moving word), v31 (tiles), v27 (cup) in the main repo. The frappe cards
      use the shop's own picture of the 22 oz grape cup, cut out (img/b/grape-solo.png; the green one is that picture dyed). Spelling: อู่หลง, with mai ek (owner, 2026-12-02).
-     Earlier versions: court.html (seven teas with Gardenia, still words, big picture and strip as a purple x lime tennis court), haus.html (big picture and strip as a periwinkle x lilac-white "tea house" set), paint.html (half-cut picture cards with painted backgrounds; painted big picture and strip, img/b/hero-art.jpg, strip-art.jpg), photo.html (photo backgrounds, the three cups baked into the group photo), orange.html (orange italic prices and pill labels, bold names, list rows lit in turn), stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
+     Earlier versions: cement.html (big picture and strip as a terracotta x indigo microcement set, ingredients of the second set; until 2026-12-10), fabric.html (cards as a colour panel + the POS menu photo, no moving word; live for a few minutes on 2026-12-10, the owner did not want it), court.html (seven teas with Gardenia, still words, big picture and strip as a purple x lime tennis court), haus.html (big picture and strip as a periwinkle x lilac-white "tea house" set), paint.html (half-cut picture cards with painted backgrounds; painted big picture and strip, img/b/hero-art.jpg, strip-art.jpg), photo.html (photo backgrounds, the three cups baked into the group photo), orange.html (orange italic prices and pill labels, bold names, list rows lit in turn), stamp.html (corner stamps, teas split into oolong / green lists, big wordmark, frappe cup held in a hand), float.html (cups grow in turn, grapes instead of the frappe cup), banner.html, cards.html, list.html, grid.html, lineup.html, cycle.html.
      URL options: ?calm=1 (ingredients do not drift and the words stand still, for a player that struggles)
      · ?at=7 (jump the animation to that second, for screenshots) -->
 <style>
@@ -129,8 +129,8 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
 </style></head>
 <body>
 <div id="stage">
-  <div id="hero"><img class="bg" src="img/b/hero-cement.jpg" alt=""></div>
-  <div id="strip"><img src="img/b/strip-cement.jpg" alt=""></div>
+  <div id="hero"><img class="bg" src="img/b/hero-fabric.jpg" alt=""></div>
+  <div id="strip"><img src="img/b/strip-fabric.jpg" alt=""></div>
   <div id="title"><b>ชาจีน 5 ชนิด</b><span>เลือกเป็นชาใสหรือชานม · แก้ว 16 oz</span></div>
   <img id="wordmark" src="img/wordmark-navy.svg" alt="Kacha Haus">
 </div>
@@ -140,15 +140,15 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   var q = new URLSearchParams(location.search);
   var CALM = q.has('calm');
   var CLEAR = 60, MILK = 70;
-  // id = the drink's picture number (img/b/t-ID.jpg, w-ID.png, o-ID.png, e2-ID-a/b/c.png). 06 was Gardenia, taken off the menu 2026-12-03; 05 was Tieguanyin, taken off 2026-12-08.
+  // id = the drink's picture number (img/b/t-ID.jpg, w-ID.png, o-ID.png, e3-ID-a/b/c.png). 06 was Gardenia, taken off the menu 2026-12-03; 05 was Tieguanyin, taken off 2026-12-08.
   // u = width in px of one repeat of the giant word in w-ID.png (word + gap; from build-tiles-loop.py in the main repo), n = repeats in the strip.
   // fl = ingredients around the cup: [file letter, left, top, width, in front of the cup (1) or behind it (0)], px inside the 317x194 card.
   // The pictures carry their own soft shadow and some reach past the edge of the card.
   var TEAS = [   // rec: 1 = "แนะนำ" badge on the card · fs = name size if long
-    { id: '01', th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อู่หลงหิน คั่ว', rec: 1, u: 500, n: 2, fl: [['a', 244, 108, 92, 1], ['b', 136, 112, 62, 1], ['c', 166, 6, 28, 0]] },
+    { id: '01', th: 'ต้าหงเผา', en: 'DA HONG PAO', d: 'อู่หลงหิน คั่ว', rec: 1, u: 500, n: 2, fl: [['a', 244, 108, 92, 1], ['b', 136, 112, 62, 1], ['c', 164, 6, 34, 0]] },
     { id: '02', th: 'คามิเลีย', en: 'CAMELLIA', d: 'อู่หลงใบแตก', rec: 1, u: 369, n: 2, fl: [['a', 256, -26, 88, 1], ['b', 232, 126, 84, 1], ['c', 146, 92, 46, 0]] },
     { id: '03', th: 'มะลิ', en: 'JASMINE', d: 'ชาเขียวมะลิ', u: 330, n: 2, fl: [['a', 246, 106, 88, 1], ['b', 140, 102, 60, 1], ['c', 158, 8, 44, 0]] },
-    { id: '04', th: 'อู่หลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', fs: 25, u: 482, n: 2, fl: [['a', 258, -22, 84, 1], ['b', 250, 124, 70, 1], ['c', 138, 100, 60, 0]] },
+    { id: '04', th: 'อู่หลงข้าวหอม', en: 'RICE OOLONG', d: 'ใบม้วน กลิ่นข้าวหอม', fs: 25, u: 482, n: 2, fl: [['a', 266, -26, 54, 1], ['b', 250, 124, 70, 1], ['c', 144, 86, 44, 0]] },
     { id: '07', th: 'หอมหมื่นลี้', en: 'OSMANTHUS', d: 'อู่หลงหอมหมื่นลี้', u: 426, n: 2, fl: [['a', 242, 100, 92, 1], ['b', 138, 124, 56, 1], ['c', 158, 10, 44, 0]] }
   ];
   // last two cards: the grape frappes in the shop's 22 oz cup, cut out (pic). The green one is the red picture dyed green.
@@ -169,7 +169,7 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   // cups standing in the big picture, back ones first: [centre x, y of the base, width] in px of the 470x452 picture.
   // Each cup is its own <img> (img/cup-s2.png) with its own shadow, so it can be moved or animated without touching the picture.
   // The two back cups stand on the tall plinths, the front one on the low slab.
-  var HERO = [[152, 237, 66], [312, 292, 66], [234, 358, 84]];
+  var HERO = [[149, 199, 78], [325, 240, 78], [236, 327, 94]];
 
   var stage = document.getElementById('stage'), hero = document.getElementById('hero'), strip = document.getElementById('strip');
   var title = document.getElementById('title'), wordmark = document.getElementById('wordmark');
@@ -194,7 +194,7 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   function card (i, t, obj, l1, p1, l2, p2) {
     var n = t.id, back = '', front = '', solo = obj !== 'cup';
     (t.fl || []).forEach(function (f) {
-      var h = '<img class="fl" data-z="' + f[4] + '" src="img/b/e2-' + n + '-' + f[0] + '.png" style="left:' + f[1] + 'px;top:' + f[2] + 'px;width:' + f[3] + 'px" alt="">';
+      var h = '<img class="fl" data-z="' + f[4] + '" src="img/b/e3-' + n + '-' + f[0] + '.png" style="left:' + f[1] + 'px;top:' + f[2] + 'px;width:' + f[3] + 'px" alt="">';
       if (f[4]) front += h; else back += h;
     });
     // the cup's shadow: img/b/shadow.png is cut for a cup 830 units wide (see compose-board.sh), placed from the cup's left edge and base
