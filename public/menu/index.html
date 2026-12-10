@@ -160,11 +160,11 @@ html, body { margin: 0; width: 100%; height: 100%; background: #fff; overflow: h
   // last two cards: the grape frappes in the shop's 22 oz cup, cut out (pic). The green one is the red picture dyed green.
   // Prices of the green one (99 / 119) are the ones in the POS; they were set by Claude from the owner's "like the grape frappe", not said by the owner.
   var GRAPES = [
-    { id: '08', th: 'ชาองุ่นปั่น', en: 'GRAPE TEA FRAPPE', pic: 'grape-solo.png', u: 255, n: 3, fl: [['b', 258, -24, 84, 0], ['a', 244, 118, 80, 1], ['c', 166, 128, 40, 1]] },
+    { id: '08', th: 'ชาองุ่นม่วงปั่น', en: 'PURPLE GRAPE TEA FRAPPE', fs: 25, ens: 11, pic: 'grape-solo.png', u: 255, n: 3, fl: [['b', 258, -24, 84, 0], ['a', 244, 118, 80, 1], ['c', 166, 128, 40, 1]] },
     { id: '09', th: 'ชาองุ่นเขียวปั่น', en: 'GREEN GRAPE TEA FRAPPE', fs: 25, ens: 11, pic: 'grape-green-solo.png', u: 255, n: 3, fl: [['b', 256, -22, 84, 0], ['a', 240, 116, 82, 1], ['c', 164, 126, 42, 1]] }
   ];
   var BLENDED = [   // p = plain, c = with cream cheese (POS: G01 / G02, G03 / G04)
-    { th: 'ชาองุ่นปั่น', d: 'ชามะลิปั่น องุ่นแดง บุกใส', p: 99, c: 119 },
+    { th: 'ชาองุ่นม่วงปั่น', d: 'ชามะลิปั่น องุ่นแดง บุกใส', p: 99, c: 119 },   // owner 2026-12-10: named "องุ่นม่วง" (was ชาองุ่นปั่น)
     { th: 'ชาองุ่นเขียวปั่น', d: 'ชามะลิปั่น องุ่นเขียว บุกใส', p: 99, c: 119 }
   ];
   // sweetness: [level, name]; owner 2026-12-09: levels 0, 25, 50, 70, 100 named ศูนย์, กรุงเทพเนทีฟ, กรุงเทพ, ปกติ, ชลบุรี
