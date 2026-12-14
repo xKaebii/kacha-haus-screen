@@ -202,6 +202,23 @@ input.secret{-webkit-text-security:disc;font-size:15px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--lilac);border-radius:12px;padding:4px;margin:12px 0 2px}
 .seg button{height:38px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute)}
 .seg button.on{background:#fff;color:var(--indigo);box-shadow:0 1px 2px rgba(20,20,60,.12)}
+.seg.s3{grid-template-columns:1fr 1fr 1fr}
+.seg.s3 button{font-size:13px}
+.pay-h{display:flex;align-items:center;gap:8px}
+.pay-h b{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px;min-width:0}
+.pay-h .amt{margin-left:auto;font:700 21px/1.1 Kanit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pay-h .amt small{font:500 12px Anuphan,sans-serif;color:var(--mute)}
+.pay-h .chip{margin-left:auto}
+.pay-s{font-size:12.5px;color:var(--mute);margin:2px 0 6px}
+.prow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:1px 10px;align-items:center;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--line);font-size:14px;min-height:46px}
+.prow .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid #B9BAD3;display:grid;place-items:center;color:#fff;font:700 14px/1 system-ui,sans-serif}
+.prow.on .bx{background:var(--ok);border-color:var(--ok)}
+.prow.on .bx::after{content:'✓'}
+.prow b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prow.on b{color:var(--mute);font-weight:500}
+.prow small{grid-column:2/-1;color:var(--ok);font-size:12px}
+.pay-all{width:100%;height:46px;margin-top:10px;font-size:14px}
+.pay-more{display:block;margin:8px 0 2px}
 .lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .lrow:first-child{border-top:0}
 .lrow .t{overflow-wrap:anywhere}
@@ -500,7 +517,7 @@ function render() {
     : [['board', 'ตาราง', 'M4 6h16M4 12h16M4 18h10'], ['me', 'ของฉัน', 'M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-4 3-6 7-6s7 2 7 6']];
   if (!tabs.some((t) => t[0] === S.tab)) S.tab = 'board';
   const body = { board: vBoard, inbox: vInbox, team: vTeam, shop: vShop, me: vMe, money: vMoney }[S.tab]();
-  if (S.tab === 'money') (M.view === 'ledger' ? ledgerOpen : moneyOpen)();
+  if (S.tab === 'money') (M.view === 'ledger' ? ledgerOpen : M.view === 'pay' ? payOpen : moneyOpen)();
   const role = st.me.role === 'owner' ? 'เจ้าของร้าน' : st.me.role === 'manager' ? 'ผู้จัดการ' : '';
   app.innerHTML = `
     <header class="top"><div class="wrap"><div class="brand">KACHA Haus<small>ตารางกะ</small></div>
@@ -703,9 +720,11 @@ function moneyBar(ym) {
     <h2>${FULLMONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}<span>สรุปยอดขายและกำไรรายวัน</span></h2>
     <button class="navbtn" data-act="mmonth" data-d="1" aria-label="เดือนถัดไป" ${ym >= cur ? 'disabled style="opacity:.35"' : ''}>›</button></div>`;
 }
-const moneySeg = () => `<div class="seg"><button data-act="mview" data-v="day" class="${M.view === 'ledger' ? '' : 'on'}">ยอดขายรายวัน</button><button data-act="mview" data-v="ledger" class="${M.view === 'ledger' ? 'on' : ''}">รายรับรายจ่าย</button></div>`;
+if (location.hash === '#pay') { S.tab = 'money'; M.view = 'pay'; }
+const moneySeg = () => `<div class="seg s3">${[['day', 'ยอดขายรายวัน'], ['ledger', 'รายรับรายจ่าย'], ['pay', 'จ่ายค่าแรง']].map((v) => `<button data-act="mview" data-v="${v[0]}" class="${M.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>`;
 function vMoney() {
   if (M.view === 'ledger') return `<div class="mny">${moneySeg()}${vLedger()}</div>`;
+  if (M.view === 'pay') return `<div class="mny">${moneySeg()}${vPay()}</div>`;
   return moneySeg() + vMoneyDays();
 }
 function vMoneyDays() {
@@ -868,6 +887,64 @@ async function ledgerDel(el) {
   } catch (e) { toast(e && e.message ? e.message : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); }
 }
 
+/* ---------- wages: who is owed what, shift by shift (owner only) ----------
+   Owner, 2026-12-14: "ต้องจ่ายเงินน้องละ ทำมาร์กในแอพ ... ว่าวันไหนกะไหนจ่ายแล้วบ้าง ... ทำสรุปให้หน่อยว่าต้องจ่ายใครเท่าไหร่".
+   The schedule opens on the 7 days ahead, so this page does not use it: it lists every booked shift that is over,
+   per person, until it is ticked as paid. A tick changes the screen at once and is sent in the background. */
+const P = { data: null, at: 0, busy: false, err: false, n: 0, q: Promise.resolve(), open: {} };
+const PK = 'kh-pay-v1' + (DEV ? '-' + DEV : '');
+function payKeep() { try { if (P.data && S.sub) localStorage.setItem(PK, JSON.stringify({ sub: S.sub, data: P.data })); } catch (e) {} }
+function payOpen() {
+  if (!P.data && !P.at) { try { const c = JSON.parse(localStorage.getItem(PK) || 'null'); if (c && c.sub === S.sub && c.data) { P.data = c.data; setTimeout(render, 0); } } catch (e) {} }
+  if (P.busy || P.n || Date.now() - P.at < 60000) return;
+  payLoad();
+}
+async function payLoad() {
+  P.busy = true; P.err = false; syncN++; syncBar();
+  try {
+    const r = await post('pay', {});
+    if (!r.ok) { if (!authGone(r)) P.err = true; }
+    else if (!P.n) { P.data = r.state.pay; payKeep(); }
+  } catch (e) { P.err = true; }
+  P.busy = false; P.at = Date.now(); syncN--; syncBar();
+  if (S.tab === 'money' && M.view === 'pay' && !document.body.classList.contains('open')) render();
+}
+function vPay() {
+  const d = P.data;
+  if (!d) return P.err ? `<div class="card"><div class="empty">ยังโหลดไม่ได้</div><button class="btn sec" data-act="preload">ลองใหม่</button></div>` : `<div class="center" style="min-height:40dvh"><div class="spin"></div><p>กำลังโหลด…</p></div>`;
+  const amt = (rows) => rows.reduce((a, r) => a + (r.amount || 0), 0), mins = (rows) => rows.reduce((a, r) => a + r.end - r.start, 0);
+  const ppl = d.people.map((p) => { const due = p.rows.filter((r) => !r.paid), paid = p.rows.filter((r) => r.paid); return { p, due, paid, dueAmt: amt(due), paidAmt: amt(paid) }; })
+    .filter((x) => x.p.rows.length).sort((a, b) => (b.dueAmt - a.dueAmt) || (b.due.length - a.due.length) || a.p.name.localeCompare(b.p.name, 'th'));
+  const allDue = [].concat(...ppl.map((x) => x.due)), allPaid = [].concat(...ppl.map((x) => x.paid)), noRate = ppl.filter((x) => x.due.some((r) => r.amount == null)).map((x) => esc(x.p.name));
+  const recent = addDays(d.today, -7);   // paid shifts older than this are folded away
+  const row = (r) => `<button class="prow${r.paid ? ' on' : ''}" data-act="ptog" data-k="${esc(r.key)}" aria-pressed="${!!r.paid}"><i class="bx"></i><span>${dlabel(r.date)} · ${slotLabel(r)}</span><b>${r.amount == null ? '—' : baht(r.amount)}</b>
+    ${r.paid ? `<small>จ่ายแล้ว${/^\d{4}-\d\d-\d\d/.test(r.paid) ? ' ' + ldate(r.paid.slice(0, 10)) : ''}${r.gone ? ' · กะนี้ถูกเอาออกจากตารางแล้ว' : ''}</small>` : ''}</button>`;
+  return `<div class="card"><div class="big"><div><b>${baht(amt(allDue))}</b><small>ค้างจ่าย (บาท)</small></div><div><b class="pos">${baht(amt(allPaid))}</b><small>จ่ายแล้ว (บาท)</small></div></div>
+      <div class="sub2">${allDue.length ? `ยังไม่ได้จ่าย ${allDue.length} กะ · ${hrs(mins(allDue))} ชม.` : 'ไม่มีกะที่ค้างจ่าย'} · นับถึงกะที่จบแล้วของวันนี้ (${dlabel(d.today)})</div></div>
+    ${noRate.length ? `<div class="warnc"><b>ยังไม่ได้ตั้งค่าแรงของ ${noRate.join(', ')}</b> — ใส่ที่หน้า ยอดขายรายวัน → ตั้งค่าต้นทุน แล้วยอดจะขึ้น</div>` : ''}
+    ${ppl.length ? '' : `<div class="card"><div class="empty">ยังไม่มีกะที่ทำไปแล้ว</div></div>`}
+    ${ppl.map((x) => { const p = x.p, more = !!P.open[p.id], show = p.rows.filter((r) => !r.paid || more || r.date >= recent || (r.paid.slice(0, 10) >= recent)), hid = p.rows.length - show.length;
+      return `<div class="card"><div class="pay-h"><b><i class="dot" style="background:${esc(p.color)}"></i>${esc(p.name)}</b>${x.due.length ? `<span class="amt">${baht(x.dueAmt)} <small>บาท</small></span>` : `<span class="chip okc">จ่ายครบแล้ว</span>`}</div>
+        <div class="pay-s">${x.due.length ? `ค้างจ่าย ${x.due.length} กะ · ${hrs(mins(x.due))} ชม.` : ''}${x.due.length && x.paid.length ? ' · ' : ''}${x.paid.length ? `จ่ายแล้ว ${x.paid.length} กะ ${baht(x.paidAmt)} บาท` : ''}</div>
+        ${show.map(row).join('')}
+        ${hid || more ? `<button class="linkbtn pay-more" data-act="pmore" data-id="${esc(p.id)}">${more ? 'ซ่อนที่จ่ายแล้วก่อนหน้านี้' : `ดูที่จ่ายแล้วก่อนหน้านี้อีก ${hid} กะ`}</button>` : ''}
+        ${x.due.length > 1 ? `<button class="ibtn yes pay-all" data-act="pall" data-id="${esc(p.id)}">จ่ายครบแล้วทั้ง ${x.due.length} กะ · ${baht(x.dueAmt)} บาท</button>` : ''}</div>`; }).join('')}
+    <div class="note">แตะกะเพื่อมาร์กว่าจ่ายแล้ว แตะซ้ำเพื่อเอามาร์กออก · ยอด = ชั่วโมงของกะที่ลงในแอพ × ค่าแรงต่อชั่วโมงที่ตั้งไว้ (ไม่ใช่เวลาเข้างานจริงใน POS) · กะที่มาร์กแล้วจำค่าแรงของวันที่มาร์ก · ไม่นับกะของเจ้าของร้าน · เห็นเฉพาะเจ้าของร้าน น้องไม่เห็นหน้านี้</div>`;
+}
+function payMark(keys, paid) {
+  const d = P.data; if (!d || !keys.length) return;
+  const set = new Set(keys);
+  d.people.forEach((p) => p.rows.forEach((r) => { if (set.has(r.key)) r.paid = paid ? d.today : ''; }));
+  payKeep(); render(); P.n++;
+  P.q = P.q.then(async () => {
+    let res = null, bad = false;
+    try { res = await post('payMark', { keys, paid }); if (!res.ok) { bad = true; if (authGone(res)) return; } } catch (e) { bad = true; }
+    P.n--;
+    if (bad) { toast(res && res.message ? res.message : 'บันทึกไม่ได้ กำลังโหลดใหม่'); P.at = 0; if (!P.n) payLoad(); }
+    else if (!P.n) { P.data = res.state.pay; P.at = Date.now(); payKeep(); if (S.tab === 'money' && M.view === 'pay' && !document.body.classList.contains('open')) render(); }
+  });
+}
+
 /* ---------- bottom sheet ---------- */
 function openSheet(html) { $('#sheet').innerHTML = `<div class="grab"></div><div class="wrap">${html}</div>`; document.body.classList.add('open'); }
 function closeSheet() { document.body.classList.remove('open'); S.sheet = null; }
@@ -948,6 +1025,13 @@ document.addEventListener('click', async (e) => {
   else if (a === 'mcfg') moneyCfgSheet();
   else if (a === 'mcfgsave') moneyCfgSave();
   else if (a === 'mview') { M.view = el.dataset.v; render(); window.scrollTo(0, 0); }
+  else if (a === 'preload') { P.at = 0; P.err = false; payLoad(); render(); }
+  else if (a === 'ptog') { let r = null; (P.data ? P.data.people : []).forEach((p) => p.rows.forEach((x) => { if (x.key === el.dataset.k) r = x; })); if (r) payMark([r.key], !r.paid); }
+  else if (a === 'pmore') { P.open[el.dataset.id] = !P.open[el.dataset.id]; render(); }
+  else if (a === 'pall') {
+    const p = P.data && P.data.people.find((x) => x.id === el.dataset.id), due = p ? p.rows.filter((r) => !r.paid) : [];
+    if (due.length && confirm(`มาร์กว่าจ่าย ${p.name} ครบแล้ว ${due.length} กะ รวม ${baht(due.reduce((n, r) => n + (r.amount || 0), 0))} บาท?`)) payMark(due.map((r) => r.key), true);
+  }
   else if (a === 'lreload') { G.at = 0; G.err = false; ledgerLoad(); render(); }
   else if (a === 'ladd') ledgerSheet(null);
   else if (a === 'lrow') { const r = G.data && G.data.rows.find((x) => x.id === el.dataset.id); if (r) ledgerSheet(r); }
@@ -1011,14 +1095,14 @@ function fail(t) { $('#app').innerHTML = `<div class="center"><h1>เปิด�
 async function bootDev() {
   await loadScript('money.js'); await loadScript('core.js');
   const users = { owner: { sub: 'U-owner', name: 'Owner (LINE)' }, a: { sub: 'U-a', name: 'Aye (LINE)' }, b: { sub: 'U-b', name: 'Bee (LINE)' }, new: { sub: 'U-new', name: 'Newbie (LINE)' } };
-  const user = users[DEV] || users.owner, KEY = 'kh-dev-db-v7';
+  const user = users[DEV] || users.owner, KEY = 'kh-dev-db-v8';
   const now = new Date(), today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   let t = JSON.parse(localStorage.getItem(KEY) || 'null');
   const db = { read: (k) => JSON.parse(JSON.stringify(t[k] || [])), write: (k, r) => { t[k] = JSON.parse(JSON.stringify(r)); localStorage.setItem(KEY, JSON.stringify(t)); } };
   // pretend switch for notifications: keeps no token, anything starting with "bad" is refused
   const ntf = { on: false, name: '' };
   const notify = { status: () => ({ on: ntf.on, name: ntf.name }), set: (tok) => { if (/^bad/.test(tok)) throw Object.assign(new Error('LINE ไม่รับ token นี้ ลองคัดลอกใหม่ให้ครบทั้งบรรทัด'), { code: 'bad_token' }); ntf.on = true; ntf.name = 'Kacha Haus Staff (@dev)'; }, clear: () => { ntf.on = false; ntf.name = ''; }, test: () => {} };
-  const api = khCreateApi(db, () => ({ date: today, stamp: new Date().toISOString() }), notify);
+  const api = khCreateApi(db, () => ({ date: today, stamp: new Date().toISOString(), min: new Date().getHours() * 60 + new Date().getMinutes() }), notify);
   if (!t) {   // sample data for looking at the screens — never shipped
     t = { staff: [], shifts: [], config: [] };
     api.handle(users.owner, 'register', { name: 'เจ้าของร้าน' }); api.handle(users.a, 'register', { name: 'น้อง A' }); api.handle(users.b, 'register', { name: 'น้อง B' });
@@ -1030,6 +1114,10 @@ async function bootDev() {
       [7, 0, ['s2']], [7, 2, ['s3']], [8, 1, ['s2']]].forEach((r) => put(r[0], r[1], r[2]));
     free(users.a, 0, [[5, 2], [6, 0], [6, 1]]); free(users.b, 0, [[6, 0], [6, 2]]);
     free(users.a, 1, [[7, 1], [8, 0], [9, 0], [9, 1], [10, 2], [12, 0], [12, 1], [12, 2]]); free(users.b, 1, [[8, 0], [8, 2], [9, 1], [9, 2], [11, 0], [11, 1], [12, 2], [13, 0]]);
+    // shifts that are over, a pretend wage and one shift already paid, for the wages page
+    [[-1, 0, ['s2']], [-1, 2, ['s3']], [-2, 1, ['s2', 's3']], [-3, 0, ['s3']], [-3, 2, ['s2']], [-5, 1, ['s2']], [-6, 0, ['s2']], [-6, 2, ['s3']], [-12, 0, ['s2']], [-12, 1, ['s2']]].forEach((r) => put(r[0], r[1], r[2]));
+    t['money:cfg'] = [{ rent: 9000, other: 2400, wageDefault: 45, wage: {}, cupCost: {}, feePct: {} }];
+    api.handle(users.owner, 'payMark', { keys: ['s2|' + d(-12) + '|480|720', 's2|' + d(-12) + '|720|960', 's2|' + d(-6) + '|480|720'], paid: true });
     // pretend POS reports for the money tab: one closed till a day for the past days of this month
     const ym = addDays(today, -1).slice(0, 7), tills = [];
     for (let i = 1; ym + '-' + String(i).padStart(2, '0') < today; i++) {
