@@ -247,6 +247,28 @@ body.hasbar .toast{bottom:calc(144px + env(safe-area-inset-bottom))} body.open .
 .busy .busybar,.sync .busybar{display:block}
 @keyframes bb{from{background-position:-40% 0}to{background-position:140% 0}}
 @media (max-width:350px){.slots{gap:6px} .slot{padding-left:6px;padding-right:5px} .slot .tm{letter-spacing:-.03em} .t15{min-width:60px;padding-left:4px}}
+/* ---- a computer screen: the same pages, the bottom bar becomes a side bar, the week is a table of seven columns,
+   the sheet is a dialog in the middle ---- */
+@media (min-width:1000px){
+  :root{--side:212px}
+  body,body.hasbar{padding-bottom:40px} body.hasbar{padding-bottom:110px}
+  .top{padding-left:var(--side)} .top .wrap,main.wrap{max-width:1180px;padding:0 28px}
+  main.wrap{margin-left:max(var(--side),calc((100vw - var(--side) - 1180px)/2 + var(--side)));margin-right:auto}
+  .top .wrap{margin:0 auto}
+  .nav{top:0;right:auto;width:var(--side);border-top:0;border-right:1px solid var(--line);padding:68px 12px 0} .nav .wrap{flex-direction:column;gap:4px;padding:0;margin:0}
+  .nav button{flex:none;height:48px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:15px;border-radius:var(--r2)} .nav button.on{background:var(--band)} .badge{position:static;margin-left:auto}
+  .seg{max-width:420px} .week{justify-content:flex-start} .week h2{flex:none;min-width:240px} .sheet .week h2{flex:1;min-width:0}
+  .blks,.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start} .blks>section>.sec:first-child{margin-top:14px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+  .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:start} .days .card{padding:11px 9px} .days .slots{grid-template-columns:minmax(0,1fr);gap:14px} .days .slot{min-height:132px} .days .day-h{min-height:58px;align-content:flex-start;gap:3px 6px} .days .day-h .sp{display:none} .days .day-h .linkbtn{margin:-8px 0 -8px;padding:0;font-size:13px}
+  .pg-settings,.pg-team,.pg-me,.pg-inbox{--w:680px} .pg-settings>*,.pg-team>*,.pg-me>*,.pg-inbox>*{max-width:var(--w)}
+  .btn{max-width:420px} .person .btn,.sheet .btn,.card .btn{max-width:none}
+  .savebar{left:var(--side);bottom:0} .savebar .wrap{max-width:1180px;padding:0 28px}
+  .sheet{left:calc(50% + var(--side)/2);right:auto;bottom:auto;top:50%;width:520px;border-radius:20px;opacity:0;transform:translate(-50%,-48%);transition:transform .3s var(--ease),opacity .3s var(--ease),visibility 0s .3s;max-height:88vh}
+  .open .sheet{opacity:1;transform:translate(-50%,-50%);transition:transform .3s var(--ease),opacity .3s var(--ease),visibility 0s} .grab{height:18px;pointer-events:none} .grab::before{display:none}
+  .toast,body.hasbar .toast,body.open .toast{left:calc(50% + var(--side)/2);bottom:28px} body.hasbar .toast{bottom:88px}
+  button:not(:disabled):hover{filter:brightness(.975)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
 </style>
 </head>
@@ -463,7 +485,7 @@ function render() {
   document.body.classList.toggle('hasbar', !!bar);
   app.innerHTML = `
     <header class="top"><div class="wrap">${MARK}<h1>${esc(cur.title || cur.name)}</h1><div class="who">${dot(st.me.color)}<b>${esc(st.me.name)}</b></div></div></header>
-    <main class="wrap">${sibs.length > 1 && !cur.hide ? `<div class="seg">${sibs.map((m) => `<button data-act="go" data-go="${m.id}" class="${m === cur ? 'on' : ''}" ${m === cur ? 'aria-current="page"' : ''}>${esc(m.name)}</button>`).join('')}</div>` : ''}${body}</main>
+    <main class="wrap pg-${cur.id}">${sibs.length > 1 && !cur.hide ? `<div class="seg">${sibs.map((m) => `<button data-act="go" data-go="${m.id}" class="${m === cur ? 'on' : ''}" ${m === cur ? 'aria-current="page"' : ''}>${esc(m.name)}</button>`).join('')}</div>` : ''}${body}</main>
     <nav class="nav" aria-label="เมนูหลัก"><div class="wrap">${groups.map((g) => { const on = g[0] === cur.group; return `<button data-act="go" data-go="${mods.find((m) => m.group === g[0]).id}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g[2]}"/></svg>${g[1]}${g[0] === 'home' && waiting ? `<span class="badge" aria-label="รอจัดการ ${waiting} เรื่อง">${waiting}</span>` : ''}</button>`; }).join('')}</div></nav>
     ${bar}`;
@@ -563,8 +585,8 @@ addModule({
   view() {
     const list = todos();
     return `<h2 class="today">${dlabel(S.st.today)}</h2>
-      ${list.length ? `<div class="card" style="margin-top:12px">${list.map((t) => `<button class="row" data-act="go" data-go="${t.go}"><span class="txt"><b>${esc(t.text)}</b>${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</span>${t.n ? `<span class="chip bad">${t.n}</span>` : ''}${CHEV}</button>`).join('')}</div>` : ''}
-      ${myMods().map((m) => (m.home ? m.home() : '')).join('')}
+      <div class="blks">${list.length ? `<section><div class="card" style="margin-top:12px">${list.map((t) => `<button class="row" data-act="go" data-go="${t.go}"><span class="txt"><b>${esc(t.text)}</b>${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</span>${t.n ? `<span class="chip bad">${t.n}</span>` : ''}${CHEV}</button>`).join('')}</div></section>` : ''}
+      ${myMods().map((m) => (m.home ? m.home() : '')).filter(Boolean).map((h) => `<section>${h}</section>`).join('')}</div>
       ${H.err ? '<p class="hint">ยังดึงตัวเลขล่าสุดไม่ได้ ที่เห็นคือครั้งก่อน <button class="linkbtn" data-act="homeagain">ลองใหม่</button></p>' : ''}`;
   },
   act: { homeagain() { homeLoad(); render(); } }
@@ -662,8 +684,8 @@ function vPay() {
   return `<div class="figure"><small>ค้างจ่ายทั้งหมด</small><b>${baht(sumOf(all, (r) => r.due))}<i>บาท</i></b><small>${all.length ? `${owe.length} คน · ${all.length} กะ${top ? ` · เป็นส่วนต่าง 1.5 แรง ${baht(top)} บาท` : ''}` : 'จ่ายครบทุกคนแล้ว'}</small></div>
     ${noRate.length ? `<button class="warnc" data-act="mcfg"><span><b>ยังไม่ได้ตั้งค่าแรงของ ${noRate.map(esc).join(', ')}</b><br>แตะเพื่อใส่ค่าแรงต่อชั่วโมง</span>${CHEV}</button>` : ''}
     <div class="card"><button class="row" data-act="bopen"><span class="txt"><b>${B15} ตั้งกะที่จ่าย 1.5 แรง</b><small>${ahead.length ? 'ที่ตั้งไว้: ' + boostText(ahead, 3) : 'เลือกวันล่วงหน้าหรือย้อนหลังได้ น้องเห็นป้ายในตาราง'}</small></span>${CHEV}</button></div>
-    ${owe.length ? `<div class="sec">ค้างจ่าย <small>แตะชื่อเพื่อดูกะ ติ๊กกะที่จ่ายแล้ว</small></div>${owe.map(personCard).join('')}` : ''}
-    ${done.length ? `<div class="sec">จ่ายครบแล้ว</div>${done.map(personCard).join('')}` : ''}
+    ${owe.length ? `<div class="sec">ค้างจ่าย <small>แตะชื่อเพื่อดูกะ ติ๊กกะที่จ่ายแล้ว</small></div><div class="cols">${owe.map(personCard).join('')}</div>` : ''}
+    ${done.length ? `<div class="sec">จ่ายครบแล้ว</div><div class="cols">${done.map(personCard).join('')}</div>` : ''}
     ${ppl.length ? '' : '<div class="card"><p class="empty">ยังไม่มีกะที่ทำไปแล้ว</p></div>'}
     <p class="note">นับเฉพาะกะที่จบแล้ว · ยอด = ชั่วโมงของกะในตาราง × ค่าแรงต่อชั่วโมง · กะที่จ่ายแล้วจำค่าแรงของวันที่จ่าย · ไม่นับกะของเจ้าของร้าน · หน้านี้เห็นเฉพาะเจ้าของร้าน <button class="linkbtn" data-act="mcfg">แก้ค่าแรง</button></p>`;
 }
@@ -932,6 +954,7 @@ function vBoard() {
        ${boostStrip()}
        <div class="legend"><span><i class="free"></i>ฉันว่าง</span><span><i></i>ฉันได้กะ ต้องมา</span>${boostDays(st.weekStart).some((d) => d.date <= addDays(st.weekStart, 6)) ? `<span>${B15}ได้ค่าแรง 1.5 เท่า</span>` : ''}</div>
        <div class="hint savest ${sl[0]}" id="savest" role="status">${sl[1]}</div>`);
+  html += '<div class="days">';
   for (let d = 0; d < 7; d++) {
     const date = addDays(st.weekStart, d), past = date < st.today, p = dparts(date);
     const rows = st.shifts.filter((x) => x.date === date);
@@ -967,7 +990,7 @@ function vBoard() {
       ${stray.length ? `<div class="other">เวลาอื่น: ${stray.map((x) => `${boss ? `<button class="linkbtn" data-act="old" data-id="${esc(x.id)}">` : ''}${esc(staffById(x.staffId).name)} ${hm(x.start)}–${hm(x.end)}${x.status === 'free' ? ' (ว่าง)' : ''}${boss ? '</button>' : ''}`).join(' · ')}</div>` : ''}
     </section>`;
   }
-  return html;
+  return html + '</div>';
 }
 const shiftLine = (x) => `${dlabel(x.date)} · ${slotLabel(x)}`;
 
@@ -1178,16 +1201,16 @@ function vSales() {
   return `${monthBar(ym)}
     ${!d.feed ? '<div class="warnc"><span><b>ยังไม่ได้เชื่อมอีเมลจาก POS</b> ยอดขายจะขึ้นที่นี่หลังติดตั้งตัวส่งอีเมลรายคืนเสร็จ</span></div>' : ''}
     ${miss.length ? `<button class="warnc" data-act="mcfg"><span><b>ยังไม่ได้ใส่${miss.join('และ')}</b> กำไรที่เห็นยังไม่ได้หักส่วนนี้ แตะเพื่อใส่</span>${CHEV}</button>` : ''}
-    ${last ? `<div class="sec">วันล่าสุด <small>${dlabel(last.date)}</small></div><div class="card"><div class="duo"><div><small>ยอดขาย</small><b>${baht(last.sales)}</b></div><div><small>กำไร</small><b class="${sign(last.profit)}">${baht(last.profit)}</b></div></div>
+    <div class="two"><div>${last ? `<div class="sec">วันล่าสุด <small>${dlabel(last.date)}</small></div><div class="card"><div class="duo"><div><small>ยอดขาย</small><b>${baht(last.sales)}</b></div><div><small>กำไร</small><b class="${sign(last.profit)}">${baht(last.profit)}</b></div></div>
       <button class="row" style="margin-top:12px;padding-bottom:0" data-act="mday" data-d="${last.date}"><span class="txt"><small>${last.cups} แก้ว${last.freeCups ? ` + แจก ${last.freeCups}` : ''} · ${last.bills} บิล · ค่าแรง ${baht(last.labour)} (${share(last.labour, last.sales) || '—'})</small></span>${CHEV}</button></div>` : ''}
     <div class="sec">รวมทั้งเดือน <small>${t.days} วันที่มียอดขาย</small></div><div class="card">
       ${t.days ? ledRow('ยอดขาย', baht(t.sales), `${baht(t.cups)} แก้ว · ${baht(t.bills)} บิล · ส่วนลดไปแล้ว ${baht(Math.abs(t.discount))}`) + ledRow('ต้นทุนวัตถุดิบ', minus(t.cogs), `รวมแก้วที่แจก ${baht(t.freeCups)} แก้ว`) + (t.fee ? ledRow('ค่าธรรมเนียมแอพ', minus(t.fee)) : '') + ledRow('ค่าแรง', minus(t.labour), `${baht(t.hours)} ชม. ตามกะที่ลงไว้ · ${share(t.labour, t.sales)}`) + ledRow('ค่าตึก', minus(t.rent)) + (t.otherFixed ? ledRow('ค่าใช้จ่ายอื่น', minus(t.otherFixed)) : '') + ledRow('กำไร', `<span class="${sign(t.profit)}">${baht(t.profit)}</span>`, share(t.profit, t.sales), 'sum')
         : '<p class="empty">เดือนนี้ยังไม่มียอดขายจาก POS</p>'}</div>
-    ${d.days.length ? `<div class="sec">รายวัน</div><div class="card">${d.days.slice().reverse().map((x) => `<button class="drow" data-act="mday" data-d="${x.date}">
+    </div><div>${d.days.length ? `<div class="sec">รายวัน</div><div class="card">${d.days.slice().reverse().map((x) => `<button class="drow" data-act="mday" data-d="${x.date}">
       <span class="dn">${dlabel(x.date)}</span><span class="ds">${x.sales == null ? '—' : baht(x.sales)}</span>
       <small>${x.sales == null ? 'ไม่มีอีเมลปิดรอบขาย' : `${x.cups} แก้ว · ${baht(x.hours)} ชม.`}</small><span class="dp ${sign(x.profit)}">${x.profit == null ? '' : 'กำไร ' + baht(x.profit)}</span>
       ${x.sales == null ? '' : `<span class="dbar"><i style="width:${Math.round(x.sales / max * 100)}%"></i></span>`}</button>`).join('')}</div>` : ''}
-    <button class="btn sec2" data-act="mcfg">ค่าแรงและต้นทุน</button>
+    </div></div><button class="btn sec2" data-act="mcfg">ค่าแรงและต้นทุน</button>
     <p class="note">ยอดขายมาจากอีเมลปิดรอบขายของ POS เข้ามาทุกคืนราวตี 1${d.feed && d.feed.at ? ` (ล่าสุด ${dlabel(d.feed.at.slice(0, 10))} ${d.feed.at.slice(11, 16)} น.)` : ''} · ค่าแรงคิดจากกะที่ลงไว้ รวม 1.5 แรง ไม่ใช่เวลาเข้างานจริง · ค่าตึกและค่าใช้จ่ายอื่นเฉลี่ยต่อวัน · หน้านี้เห็นเฉพาะเจ้าของร้าน</p>`;
 }
 function moneyDaySheet(date) {
@@ -1285,14 +1308,14 @@ function vLedger() {
   const cats = (kind) => { const m = {}; ok.forEach((r) => { if (r.kind === kind) { (m[r.cat] || (m[r.cat] = { n: 0, a: 0 })).n++; m[r.cat].a += r.amount; } }); return Object.keys(m).sort((a, b) => m[b].a - m[a].a).map((k) => ledRow(esc(k), `<span class="${kind === 'in' ? 'pos' : ''}">${(kind === 'in' ? '+' : '−') + baht(r2(m[k].a))}</span>`, m[k].n + ' รายการ')).join(''); };
   const months = []; ok.forEach((r) => { const ym = r.date.slice(0, 7); let g = months[months.length - 1]; if (!g || g.ym !== ym) months.push(g = { ym, rows: [] }); g.rows.push(r); });
   const row = (r) => `<button class="lrow" data-act="lrow" data-id="${esc(r.id)}"><span class="t">${esc(r.title)}</span><b class="${r.kind === 'in' ? 'pos' : ''}">${lamt(r)}</b><small>${ldate(r.date)} · ${esc(r.cat)}${r.src ? ' · ' + esc(r.src) : ''}${r.note ? ' · ' + esc(r.note) : ''}</small></button>`;
-  return `<div class="card" style="margin-top:14px"><div class="duo"><div><small>จ่ายไป</small><b>${baht(out)}</b></div><div><small>รับมา</small><b class="pos">${baht(inn)}</b></div></div>
+  return `<div class="two"><div><div class="card" style="margin-top:14px"><div class="duo"><div><small>จ่ายไป</small><b>${baht(out)}</b></div><div><small>รับมา</small><b class="pos">${baht(inn)}</b></div></div>
       <p class="hint" style="margin-left:0">นับแล้ว ${ok.length} รายการ${wait.length ? ` · ยังไม่นับ ${wait.length} รายการที่รอตรวจ` : ''}</p>
       <button class="btn pri" data-act="ladd">เพิ่มรายการ</button></div>
     ${wait.length ? `<div class="sec">รอตรวจ <small>${wait.length} รายการจาก statement ธนาคาร เป็นของร้านไหม</small></div>
       <div class="card">${wait.map((r) => `<div class="wrow">${row(r)}<div class="acts"><button class="ibtn nope" data-act="lno" data-id="${esc(r.id)}">ไม่ใช่</button><button class="ibtn yes" data-act="lyes" data-id="${esc(r.id)}">ของร้าน</button></div></div>`).join('')}</div>` : ''}
     ${ok.length ? `<div class="sec">แยกตามหมวด</div><div class="card">${cats('out')}${cats('in')}</div>` : ''}
-    ${months.map((g) => `<div class="sec">${FULLMONTHS[+g.ym.slice(5, 7) - 1]} ${g.ym.slice(0, 4)}<small class="end">จ่าย ${baht(sum(g.rows, 'out'))}${sum(g.rows, 'in') ? ` · รับ ${baht(sum(g.rows, 'in'))}` : ''}</small></div><div class="card">${g.rows.map(row).join('')}</div>`).join('')}
-    <p class="note">รายการมาจาก statement ที่นำเข้าไว้กับที่ใส่เอง แตะรายการเพื่อแก้หรือลบ · ยอดขายจาก POS และค่าแรงที่มาร์กจ่ายในหน้าค่าแรงไม่ได้รวมในนี้ · หน้านี้เห็นเฉพาะเจ้าของร้าน</p>`;
+    </div><div>    ${months.map((g) => `<div class="sec">${FULLMONTHS[+g.ym.slice(5, 7) - 1]} ${g.ym.slice(0, 4)}<small class="end">จ่าย ${baht(sum(g.rows, 'out'))}${sum(g.rows, 'in') ? ` · รับ ${baht(sum(g.rows, 'in'))}` : ''}</small></div><div class="card">${g.rows.map(row).join('')}</div>`).join('')}
+    </div></div><p class="note">รายการมาจาก statement ที่นำเข้าไว้กับที่ใส่เอง แตะรายการเพื่อแก้หรือลบ · ยอดขายจาก POS และค่าแรงที่มาร์กจ่ายในหน้าค่าแรงไม่ได้รวมในนี้ · หน้านี้เห็นเฉพาะเจ้าของร้าน</p>`;
 }
 function ledgerMark(id, as) {
   const d = G.data, r = d && d.rows.find((x) => x.id === id); if (!r) return;
